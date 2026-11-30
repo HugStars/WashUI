@@ -19,6 +19,8 @@ export {
     startOfMonth,
     startOfWeek,
     getISOWeekNumber,
+    getISOWeekYear,
+    toSize,
     truncate,
     clamp,
     debounce,

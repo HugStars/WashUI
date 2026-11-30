@@ -203,6 +203,20 @@ export function padZero(value, length = 2) {
 }
 
 /**
+ * 数字尺寸转 px，纯数字字符串也按 px 处理，其余 CSS 值原样返回
+ * @param {number|string|null|undefined} value 尺寸值
+ * @param {string|undefined} fallback 空值时的回退
+ * @returns {string|undefined} CSS 尺寸
+ */
+export function toSize(value, fallback = undefined) {
+    if (value === null || value === undefined || value === '') return fallback
+    if (typeof value === 'number') return `${value}px`
+
+    const text = String(value).trim()
+    return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(text) ? `${text}px` : text
+}
+
+/**
  * 按模板格式化日期
  * @param {Date|string|number} value 日期
  * @param {string} pattern 模板，支持 YYYY MM DD HH mm ss
@@ -323,6 +337,18 @@ export function startOfWeek(date) {
     const offset = (next.getDay() + 6) % 7
     next.setDate(next.getDate() - offset)
     return next
+}
+
+/**
+ * 获取日期所属的 ISO 周年份
+ * @param {Date} date 日期
+ * @returns {number} ISO 周年份，例如 2024-12-30 返回 2025
+ */
+export function getISOWeekYear(date) {
+    const target = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+    const day = (target.getDay() + 6) % 7
+    target.setDate(target.getDate() - day + 3)
+    return target.getFullYear()
 }
 
 /**

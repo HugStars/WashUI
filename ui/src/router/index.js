@@ -19,20 +19,30 @@ export function createAppRouter(options = {}) {
     } = options
 
     const positions = new Map()
+    let pendingNavigations = 0
     let loadingStart = 0
     let loadingTimer = null
 
     function StartLoading() {
         clearTimeout(loadingTimer)
+        pendingNavigations += 1
+
+        if (pendingNavigations > 1) return
         loadingStart = Date.now()
         routeLoading.value = true
     }
 
+    // 重叠导航逐次计数，只有最后一个导航结束才允许关闭 loading
     function FinishLoading() {
+        if (pendingNavigations === 0) return
+        pendingNavigations -= 1
+
         clearTimeout(loadingTimer)
+        if (pendingNavigations > 0) return
+
         const wait = Math.max(0, minLoading - (Date.now() - loadingStart))
         loadingTimer = setTimeout(() => {
-            routeLoading.value = false
+            if (pendingNavigations === 0) routeLoading.value = false
         }, wait)
     }
 
@@ -62,10 +72,6 @@ export function createAppRouter(options = {}) {
         const nextTitle = typeof title === 'function' ? title(to) : (to.meta?.title || title)
         if (nextTitle && typeof document !== 'undefined') document.title = nextTitle
         onNavigate?.(to)
-    })
-
-    router.onError(() => {
-        FinishLoading()
     })
 
     function ResolveHome() {
