@@ -48,6 +48,16 @@ describe('basic components', () => {
         expect(wrapper.attributes('aria-pressed')).toBe('true')
     })
 
+    it('supports disabled state', () => {
+        const wrapper = mount(AppChip, {
+            props: { selected: true, text: '筛选', disabled: true },
+        })
+
+        expect(wrapper.attributes('disabled')).toBeDefined()
+        expect(wrapper.classes()).toContain('off')
+        expect(wrapper.attributes('aria-pressed')).toBe('true')
+    })
+
     it('AppEmpty renders default and custom text', () => {
         const fallback = mount(AppEmpty)
         expect(fallback.text()).toBe('暂无数据')
@@ -63,6 +73,28 @@ describe('basic components', () => {
 
         expect(wrapper.find('.wa_stat_label').text()).toBe('在线')
         expect(wrapper.find('.wa_stat_value').text()).toBe('12')
+    })
+
+    it('shows count and forwards maxlength', () => {
+        const wrapper = mount(AppTextarea, {
+            props: { modelValue: 'abc', maxlength: 10, showCount: true },
+        })
+
+        expect(wrapper.find('textarea').attributes('maxlength')).toBe('10')
+        expect(wrapper.find('.wa_textarea_count').text()).toBe('3 / 10')
+    })
+
+    it('clears the value and emits clear', async () => {
+        const wrapper = mount(AppTextarea, {
+            props: { modelValue: 'abc', clearable: true },
+            attachTo: document.body,
+        })
+
+        await wrapper.find('.wa_textarea_clear').trigger('click')
+
+        expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([''])
+        expect(wrapper.emitted('clear')).toHaveLength(1)
+        wrapper.unmount()
     })
 
     it('AppSkeleton applies size styles', () => {

@@ -17,7 +17,8 @@ describe('AppTag', () => {
             props: { text: '成功' },
         })
 
-        expect(wrapper.find('.wa_tag_text > .wa_tag_label').text()).toBe('成功')
+        expect(wrapper.find('.wa_tag > .wa_tag_label').text()).toBe('成功')
+        expect(wrapper.find('.wa_tag_text').exists()).toBe(false)
     })
 
     it('keeps slot content inside the flex text wrapper', () => {

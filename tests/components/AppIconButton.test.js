@@ -23,6 +23,14 @@ describe('AppIconButton', () => {
         expect(wrapper.attributes('disabled')).toBeDefined()
     })
 
+    it('supports a circular shape', () => {
+        const wrapper = mount(AppIconButton, {
+            props: { name: 'close', label: '关闭', shape: 'circle' },
+        })
+
+        expect(wrapper.classes()).toContain('wa_icon_btn_circle')
+    })
+
     it('supports large line buttons with frosted and active states', () => {
         const wrapper = mount(AppIconButton, {
             props: {

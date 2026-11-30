@@ -42,6 +42,14 @@ describe('AppTabs', () => {
         expect(wrapper.classes()).toContain('wa_tabs_group')
     })
 
+    it('applies the rect shape class', () => {
+        const wrapper = mount(AppTabs, {
+            props: { items, modelValue: 'overview', shape: 'rect' },
+        })
+
+        expect(wrapper.classes()).toContain('wa_tabs_rect')
+    })
+
     it('enables badge dragging for all badges', () => {
         const wrapper = mount(AppTabs, {
             props: {

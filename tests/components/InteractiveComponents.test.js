@@ -54,6 +54,29 @@ describe('interactive components', () => {
         wrapper.unmount()
     })
 
+    it('locks body nodes added after the dialog opens', async () => {
+        const wrapper = mount(AppDialog, {
+            props: { open: true, title: '页面锁' },
+            slots: { default: '内容' },
+            attachTo: document.body,
+        })
+        await nextTick()
+
+        const late = document.createElement('div')
+        late.id = 'late-body-node'
+        document.body.appendChild(late)
+        await new Promise(resolve => setTimeout(resolve, 0))
+
+        expect(late.hasAttribute('inert')).toBe(true)
+        expect(late.getAttribute('aria-hidden')).toBe('true')
+
+        wrapper.unmount()
+
+        expect(late.hasAttribute('inert')).toBe(false)
+        expect(late.hasAttribute('aria-hidden')).toBe(false)
+        late.remove()
+    })
+
     it('AppThemeToggle emits theme changes', async () => {
         const wrapper = mount(AppThemeToggle)
 

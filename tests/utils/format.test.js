@@ -15,6 +15,7 @@ import {
     formatSpeed,
     padZero,
     throttle,
+    toSize,
     truncate
 } from '@ui/src/utils/format.js'
 
@@ -112,5 +113,22 @@ describe('format options', () => {
         expect(typeof throttled).toBe('function')
         expect(typeof debounced.cancel).toBe('function')
         expect(typeof throttled.cancel).toBe('function')
+    })
+})
+
+describe('toSize', () => {
+    it('converts numbers and numeric strings to px', () => {
+        expect(toSize(10)).toBe('10px')
+        expect(toSize('10')).toBe('10px')
+        expect(toSize('1.5')).toBe('1.5px')
+        expect(toSize('.5')).toBe('.5px')
+    })
+
+    it('keeps CSS values and uses fallback for empty values', () => {
+        expect(toSize('1rem')).toBe('1rem')
+        expect(toSize('var(--size)')).toBe('var(--size)')
+        expect(toSize('', '12px')).toBe('12px')
+        expect(toSize(null, '12px')).toBe('12px')
+        expect(toSize(undefined)).toBeUndefined()
     })
 })

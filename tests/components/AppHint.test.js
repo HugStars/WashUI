@@ -38,4 +38,13 @@ describe('AppHint', () => {
         expect(wrapper.classes()).toContain('wa_app_hint_box')
         expect(wrapper.find('.wa_app_hint_text').text()).toBe('默认插槽内容')
     })
+
+    it('renders the text prop without an extra wrapper', () => {
+        const wrapper = mount(AppHint, {
+            props: { text: '纯文本提示' },
+        })
+
+        expect(wrapper.text()).toContain('纯文本提示')
+        expect(wrapper.find('.wa_app_hint_text').exists()).toBe(false)
+    })
 })

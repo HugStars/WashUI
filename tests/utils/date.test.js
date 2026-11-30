@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     getISOWeekNumber,
+    getISOWeekYear,
     normalizeDateValue,
     parseDateValue,
     parseTimeValue,
@@ -29,6 +30,7 @@ describe('date utils', () => {
         expect(formatKey(startOfWeek(new Date(2026, 10, 24)))).toBe('2026-11-23')
         expect(getISOWeekNumber(new Date(2024, 0, 1))).toBe(1)
         expect(getISOWeekNumber(new Date(2024, 11, 30))).toBe(1)
+        expect(getISOWeekYear(new Date(2024, 11, 30))).toBe(2025)
     })
 })
 

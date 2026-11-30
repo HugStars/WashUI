@@ -37,4 +37,17 @@ describe('AppAnimatedNumber', () => {
 
         expect(wrapper.element.tagName).toBe('STRONG')
     })
+
+    it('announces only the final value through a hidden live region', async () => {
+        const wrapper = mount(AppAnimatedNumber, {
+            props: { value: 10, duration: 0, animateOnMount: false, live: true },
+        })
+        await wrapper.setProps({ value: 42 })
+
+        const live = wrapper.find('[aria-live]')
+        expect(live.classes()).toContain('wa_visually_hidden')
+        expect(live.attributes('aria-atomic')).toBe('true')
+        expect(live.text()).toBe('42')
+        expect(wrapper.find('.wa_number').text()).toContain('42')
+    })
 })

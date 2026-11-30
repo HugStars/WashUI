@@ -26,6 +26,26 @@ describe('AppInput', () => {
         expect(wrapper.emitted('clear')).toHaveLength(1)
     })
 
+    it('shows count and forwards maxlength', () => {
+        const wrapper = mount(AppInput, {
+            props: { modelValue: 'abc', maxlength: 12, showCount: true },
+        })
+
+        expect(wrapper.find('input').attributes('maxlength')).toBe('12')
+        expect(wrapper.find('.wa_input_meta').exists()).toBe(true)
+        expect(wrapper.find('.wa_input_count').text()).toBe('3 / 12')
+    })
+
+    it('avoids the meta wrapper and empty message text when count is off', () => {
+        const wrapper = mount(AppInput, {
+            props: { modelValue: 'abc' },
+        })
+
+        expect(wrapper.find('.wa_input_meta').exists()).toBe(false)
+        expect(wrapper.find('.wa_field_message').exists()).toBe(true)
+        expect(wrapper.find('.wa_field_message p').exists()).toBe(false)
+    })
+
     it('shows validation errors on blur', async () => {
         const wrapper = mount(AppInput, {
             props: {

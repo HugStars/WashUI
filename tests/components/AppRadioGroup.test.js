@@ -42,6 +42,22 @@ describe('AppRadioGroup', () => {
         expect(wrapper.findAll('.wa_radio_segmented')).toHaveLength(2)
     })
 
+    it('maps size to the default radio check size', () => {
+        wrapper = mount(AppRadioGroup, {
+            props: { modelValue: 'basic', options, size: 'md' },
+        })
+
+        expect(wrapper.find('.wa_radio').attributes('style')).toContain('--wa_radio_size: 24px')
+    })
+
+    it('lets checkSize override size', () => {
+        wrapper = mount(AppRadioGroup, {
+            props: { modelValue: 'basic', options, size: 'md', checkSize: 18 },
+        })
+
+        expect(wrapper.find('.wa_radio').attributes('style')).toContain('--wa_radio_size: 18px')
+    })
+
     it('renders a glider and segmented buttons', async () => {
         wrapper = mount(AppRadioGroup, {
             props: { options: segmentedOptions, modelValue: 'month', variant: 'segmented' },
@@ -93,5 +109,21 @@ describe('AppRadioGroup', () => {
         })
 
         expect(wrapper.findAll('.wa_radio_segmented')[1].attributes('disabled')).toBeDefined()
+    })
+
+    it('moves the tab stop off a disabled selected option', () => {
+        wrapper = mount(AppRadioGroup, {
+            props: {
+                options: [
+                    { label: '基础版', value: 'basic', disabled: true },
+                    { label: '专业版', value: 'pro' },
+                ],
+                modelValue: 'basic',
+            },
+        })
+
+        const radios = wrapper.findAll('.wa_radio')
+        expect(radios[0].attributes('tabindex')).toBe('-1')
+        expect(radios[1].attributes('tabindex')).toBe('0')
     })
 })
