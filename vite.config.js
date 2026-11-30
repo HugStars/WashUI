@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import demoBlockAutoCode from './docs/vite-plugin-demo-block.js'
+import { pwaPrecache } from './docs/vite-plugin-precache.js'
 
 function resolvePath(value) {
     return fileURLToPath(new URL(value, import.meta.url))
@@ -33,6 +34,7 @@ export default defineConfig({
     plugins: [
         docsRouteFallback(),
         demoBlockAutoCode(),
+        pwaPrecache(),
         vue(),
     ],
     optimizeDeps: {
