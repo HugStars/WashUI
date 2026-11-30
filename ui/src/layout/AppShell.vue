@@ -1,5 +1,5 @@
 <template>
-    <div class="wa_shell" :class="{ wa_shell_nav_hidden: NavHidden }">
+    <ShellRoot :target="root" :nav-hidden="NavHidden">
         <header class="wa_header">
             <div ref="HeaderTarget" class="wa_header_slot"></div>
             <div ref="HeaderBarTarget" class="wa_header_bar"></div>
@@ -45,7 +45,7 @@
         <footer v-if="$slots.footer" class="wa_footer">
             <slot name="footer" />
         </footer>
-    </div>
+    </ShellRoot>
 </template>
 
 <script setup>
@@ -53,6 +53,7 @@ import { computed, nextTick, onMounted, onUnmounted, provide, ref, watch } from 
 import AppIcon from '../components/AppIcon.vue'
 import AppPopover from '../components/AppPopover.vue'
 import AppSelectPanel from '../components/AppSelectPanel.vue'
+import ShellRoot from './internal/ShellRoot.vue'
 import { HEADER_BAR_TARGET, HEADER_TARGET } from '../core/keys.js'
 import { usePressFeedback } from '../composables/usePressFeedback.js'
 import { useReducedMotion } from '../composables/useReducedMotion.js'
@@ -88,6 +89,11 @@ const props = defineProps({
     autoHideThreshold: {
         type: Number,
         default: 10,
+    },
+    /** 绑定已有根元素：CSS 选择器或 HTMLElement；不传时创建 .wa_shell */
+    root: {
+        type: [String, Object],
+        default: null,
     },
 })
 
@@ -465,6 +471,11 @@ provide(HEADER_BAR_TARGET, HeaderBarTarget)
         transform: translateY(-1px);
         box-shadow: var(--wa_shadow_thumb_soft);
     }
+}
+
+/* * slider 就绪后滑块已经承担选中背景，hover 不再叠阴影 */
+.wa_nav.slider_ready .wa_nav_item:hover {
+    box-shadow: none;
 }
 
 .wa_nav_item.open {

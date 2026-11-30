@@ -59,6 +59,7 @@ import AppIcon from '../components/AppIcon.vue'
 import AppNavMenu from '../components/AppNavMenu.vue'
 import AppWindowControls from '../components/AppWindowControls.vue'
 import { HEADER_BAR_TARGET } from '../core/keys.js'
+import { toSize as ToSize } from '../utils/format.js'
 
 const DEFAULT_CONFIG = {
     dragRegion: false,
@@ -228,11 +229,6 @@ function ClampPercent(value) {
     const number = Number(value)
     if (!Number.isFinite(number)) return 100
     return Math.min(100, Math.max(0, number))
-}
-
-function ToSize(value, fallback = '') {
-    if (value === null || value === undefined || value === '') return fallback
-    return typeof value === 'number' ? `${value}px` : value
 }
 
 /**
