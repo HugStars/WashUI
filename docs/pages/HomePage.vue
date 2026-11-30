@@ -50,7 +50,7 @@
                 <h2 class="doc_h2">最近更新</h2>
                 <RouterLink to="/guide/roadmap" class="doc_home_more">查看路线图</RouterLink>
             </div>
-            <AppList variant="group" divided inset>
+            <AppList variant="group" class="doc_home_updates">
                 <AppListRow v-for="item in updates" :key="item.label" :label="item.label" :value="item.value"
                     label-position="responsive" />
             </AppList>
@@ -114,17 +114,17 @@ async function loadNpmDownloads() {
 onMounted(loadNpmDownloads)
 
 const HeroTags = computed(() => [
+    { label: 'Vue 3.5+', icon: 'vue', title: 'Vue 3.5+' },
+    { label: '纯 CSS 变量', icon: 'braces', title: '纯 CSS 变量' },
+    { label: '三端适配', icon: 'devices', title: 'PC / 移动端 / 桌面壳层' },
+    { label: '动效统一', icon: 'activity', title: '统一动效与 reduced-motion' },
+    { label: '按需导入', icon: 'package', title: '按需导入' },
     {
         label: NpmDownloads.value ? `Downloads ${NpmDownloads.value}` : '',
         icon: 'download',
         href: 'https://www.npmjs.com/package/wash-ui',
         title: 'npm 下载量'
-    },
-    { label: 'Vue 3.5+', icon: 'vue', title: 'Vue 3.5+' },
-    { label: '纯 CSS 变量', icon: 'braces', title: '纯 CSS 变量' },
-    { label: '三端适配', icon: 'devices', title: 'PC / 移动端 / 桌面壳层' },
-    { label: '动效统一', icon: 'activity', title: '统一动效与 reduced-motion' },
-    { label: '按需导入', icon: 'package', title: '按需导入' }
+    }
 ].filter(tag => tag.label))
 
 /**
@@ -181,12 +181,12 @@ const principles = [
 
 const updates = [
     { label: '设计变量', value: '动画时长、选中高亮、磨砂、代码高亮独立为可覆盖 token' },
-    { label: '动效', value: '表格行入场、分页滑块、校验高度过渡、角标松手清除' },
+    { label: '动效', value: '表格行入场、分页滑块、校验高度过渡、角标松手清除、Select 打开焦点环与 PageHeader 标题切换' },
     { label: '移动端', value: 'AppShell 上滑隐藏导航、长按震动与按压阴影统一' },
-    { label: '组件', value: '新增 AppList、AppHint、AppPinInput；AppPanel 增加 tip / soft / plain' },
-    { label: '布局', value: 'PageHeader 支持居中与左右图标插槽；文档翻页顺序自动派生' },
+    { label: '组件', value: '新增 AppForm、AppDrawer、AppProgress、AppAvatar、AppImagePreview 与布局原子；Chip / Input / Textarea 状态能力对齐' },
+    { label: '布局', value: 'PageHeader 支持居中、左右图标插槽与标题 / 整块过渡；文档翻页顺序自动派生' },
     { label: '实验场', value: '标签式单编辑器、可拖拽分栏、视口切换与全屏预览' },
-    { label: '文档', value: 'API 表格加宽、工具函数拆分、首页与路线图重写' }
+    { label: '文档', value: 'API 表格加宽、工具函数拆分、PWA 离线缓存、首页与路线图重写' }
 ]
 </script>
 
@@ -270,6 +270,11 @@ const updates = [
 
 .doc_home_more:hover {
     color: var(--wa_color_text);
+}
+
+/* * AppList 默认不带左右内边距；首页更新列表补 14px，分割线仍整行外伸 */
+.doc_home_updates .wa_list_row {
+    padding-inline: 14px;
 }
 
 .doc_home_principles {

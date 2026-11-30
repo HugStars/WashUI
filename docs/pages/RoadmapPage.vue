@@ -10,17 +10,17 @@
 
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">基础组件</p>
-                    <p>AppButton、AppCard、AppCode、AppChip、AppTag、AppBadge、AppTabs、AppStat、AppAnimatedNumber、AppEmpty、AppList / AppListRow、AppHint、AppThemeToggle。</p>
+                    <p>AppButton、AppCard、AppCode、AppChip、AppTag、AppBadge、AppTabs（nav / plain / group、pill / rect 紧凑矩形）、AppStat、AppAnimatedNumber、AppEmpty、AppList / AppListRow（group / 分割线控制）、AppHint、AppAvatar、AppDivider、AppThemeToggle。</p>
                 </div>
 
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">表单</p>
-                    <p>AppInput、AppTextarea、AppPinInput、AppSwitch、AppCheck、AppCheckGroup、AppRadio、AppRadioGroup、AppSelect、AppSelectPanel、AppChoiceList、AppCheckPanel、AppRadioPanel、AppCheckMenu、AppUpload、AppDatePicker、AppTimePicker、AppDateTimePicker、AppColorPicker。</p>
+                    <p>AppForm / AppFormItem、AppInput、AppTextarea、AppPinInput、AppSwitch、AppCheck、AppCheckGroup、AppRadio、AppRadioGroup（size / checkSize）、AppSelect（打开焦点环）、AppSelectPanel、AppChoiceList、AppCheckPanel、AppRadioPanel、AppCheckMenu、AppUpload、AppDatePicker、AppTimePicker、AppDateTimePicker、AppColorPicker。</p>
                 </div>
 
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">数据与反馈</p>
-                    <p>AppTable（排序 / 行选择 / 固定列 / 骨架 / 空状态 / 行入场动画）、AppPagination（页码滑块）、AppPanel（default / tip / soft / plain）、AppPopover、AppDialog、AppTooltip、Toast、Loading、AppSpinner（状态点）、AppSkeleton。</p>
+                    <p>AppTable（排序 / 行选择 / 固定列 / 骨架 / 空状态 / 行入场动画）、AppPagination（页码滑块）、AppPanel（default / tip / soft / plain）、AppPopover、AppDialog、AppDrawer、AppImagePreview、AppTooltip、AppProgress、Toast、Loading、AppSpinner（状态点）、AppSkeleton。</p>
                 </div>
 
                 <div class="doc_roadmap_group">
@@ -30,7 +30,7 @@
 
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">布局与三端</p>
-                    <p>AppShell（PC 侧栏 / 移动底部导航 / safe-area / 手势隐藏导航）、AppDeskShell（桌面窗口壳层）、PageHeader（居中与左右图标插槽）、PageBar、PageTransition、AppRouteBar、AppNavMenu（分组 / 滑块 / hover 动效）。</p>
+                    <p>AppShell（PC 侧栏 / 移动底部导航 / safe-area / 手势隐藏导航 / root 绑定 body）、AppDeskShell（桌面窗口壳层）、PageHeader（居中、左右图标插槽与标题 / 整块过渡）、PageBar、PageTransition、AppRouteBar、AppNavMenu（分组 / 滑块 / hover 动效 / auto-scroll）、AppStack / AppGrid / AppRow / AppCol。</p>
                 </div>
 
                 <div class="doc_roadmap_group">
@@ -40,13 +40,14 @@
 
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">文档</p>
-                    <p>组件示例与 API 表格、代码高亮与复制、实验场（标签式编辑器 / 可拖拽分栏 / 视口切换 / 全屏预览）、搜索、移动端文档布局、能力总览、设计变量页、工具函数按用途拆分。</p>
+                    <p>组件示例与 API 表格、代码高亮与复制、实验场（标签式编辑器 / 可拖拽分栏 / 视口切换 / 全屏预览）、搜索、移动端文档布局、侧栏独立于页面过渡、能力总览、设计变量页、工具函数按用途拆分、PWA 离线缓存。</p>
                 </div>
             </AppPanel>
 
             <AppPanel title="进行中" tone="warning">
                 <ul class="doc_roadmap_list">
                     <li>文档站移动端标题栏、侧边栏与内容间距持续校准</li>
+                    <li>表单裸字段迁移：Input / Textarea / Select 已完成，其余字段组件待接入</li>
                     <li>动效中断、反向过渡与 reduced-motion 的逐组件回归</li>
                     <li>表单校验的异步规则与跨字段能力设计</li>
                     <li>表格筛选、展开行与更多服务端分页示例</li>
@@ -56,7 +57,7 @@
             <AppPanel title="计划" tone="help">
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">表单</p>
-                    <p>AppForm / AppFormItem、异步与跨字段校验、AppDateRangePicker、Rate。</p>
+                    <p>异步与跨字段校验、AppDateRangePicker 双日历、Rate。</p>
                 </div>
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">数据展示</p>
@@ -64,7 +65,7 @@
                 </div>
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">反馈与导航</p>
-                    <p>AppDrawer、AppNotification、AppTour、AppMenu、AppDropdown、Command 命令面板。</p>
+                    <p>AppNotification、AppTour、AppMenu、AppDropdown、Command 命令面板。</p>
                 </div>
                 <div class="doc_roadmap_group">
                     <p class="doc_roadmap_label">工程与质量</p>

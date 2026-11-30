@@ -1,6 +1,6 @@
 <template>
     <DocPage category="导航" name="AppNavMenu" title="导航菜单"
-        description="分组导航链接，默认渲染为 a，也可以传入 RouterLink。支持图标、角标、选中态和 disabled，适合侧边栏、设置页与文档导航。">
+        description="分组导航链接，默认渲染为 a，也可以传入 RouterLink。支持图标、角标、选中态和 disabled；auto-scroll=false 可关闭选中项自动居中，适合文档侧栏。">
         <DemoBlock title="基础" description="v-model 绑定当前项；没有 href 时渲染为 button，只触发选择，不跳转。">
             <AppNavMenu v-model="basic" class="doc_nav_demo" aria-label="基础导航" :items="[
                 { label: '概览', value: 'overview' },
@@ -82,6 +82,7 @@ const propsRows = [
     { name: 'items', type: 'Array<NavItem>', default: '[]', desc: '无分组导航项' },
     { name: 'linkComponent', type: 'string | Component', default: "'a'", desc: '链接组件；传 RouterLink 时使用 to' },
     { name: 'size', type: 'sm | md', default: 'sm', desc: 'md 用于宽松侧栏，sm 用于紧凑菜单' },
+    { name: 'autoScroll', type: 'boolean', default: 'true', desc: '选中项变化或首次挂载时自动滚动到可视区域中间' },
     { name: 'ariaLabel', type: 'string', default: "'导航菜单'", desc: '导航区域的 aria-label' },
 ]
 

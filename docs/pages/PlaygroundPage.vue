@@ -211,6 +211,7 @@ let previewApp = null
 let renderRun = 0
 let debounceTimer = null
 let playgroundChannel = null
+const playgroundId = `${Date.now()}-${Math.random().toString(36).slice(2)}`
 let readyTimers = []
 
 function LoadRuntime() {
@@ -335,20 +336,29 @@ function ApplyCode(source) {
     return parsed
 }
 
-function OnChannelMessage(event) {
+async function OnChannelMessage(event) {
     const data = event.data || {}
 
     if (data.type === 'ping') {
-        playgroundChannel?.postMessage({ type: 'pong', token: data.token })
+        playgroundChannel?.postMessage({ type: 'pong', token: data.token, tabId: playgroundId })
         return
     }
 
     if (data.type !== 'code' || !data.code) return
+    if (data.target && data.target !== playgroundId) return
 
     ApplyCode(data.code)
     error.value = ''
     warning.value = ''
-    Run()
+    await Run()
+
+    const failed = Boolean(error.value)
+    playgroundChannel?.postMessage({
+        type: failed ? 'error' : 'applied',
+        token: data.token,
+        target: playgroundId,
+        message: error.value,
+    })
 }
 
 async function Render() {
@@ -433,7 +443,7 @@ async function Render() {
 function Run() {
     clearTimeout(debounceTimer)
     FlashAction('已运行')
-    Render()
+    return Render()
 }
 
 function Clear() {
@@ -468,10 +478,10 @@ onMounted(() => {
     if (typeof BroadcastChannel !== 'undefined') {
         playgroundChannel = new BroadcastChannel(PLAYGROUND_CHANNEL)
         playgroundChannel.onmessage = OnChannelMessage
-        playgroundChannel.postMessage({ type: 'ready' })
+        playgroundChannel.postMessage({ type: 'ready', tabId: playgroundId })
 
         readyTimers = [500, 1500, 3000, 6000, 10000].map(delay => setTimeout(() => {
-            playgroundChannel?.postMessage({ type: 'ready' })
+            playgroundChannel?.postMessage({ type: 'ready', tabId: playgroundId })
         }, delay))
     }
 

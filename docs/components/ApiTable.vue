@@ -1,8 +1,7 @@
 <template>
     <div class="doc_api">
         <h3 v-if="title" class="doc_api_title">{{ title }}</h3>
-        <AppTable :columns="tableColumns" :data="rows" :row-key="RowKey" max-height="min(60vh, 480px)"
-            transparent>
+        <AppTable :columns="tableColumns" :data="rows" :row-key="RowKey" transparent>
             <template #cell-name="{ value }">
                 <AppTag mono :text="value ?? '—'" :expand="false" />
             </template>

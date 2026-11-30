@@ -56,6 +56,7 @@ export function createDocsRouter() {
             { path: '/composables', redirect: '/composables/theme' },
             { path: '/guide/layout', redirect: '/layout' },
             { path: '/components/icon', redirect: '/icons' },
+            { path: '/components/layout-atoms', redirect: '/layout/atoms' },
             { path: '/components/toast', redirect: '/services/toast' },
             { path: '/components/loading', redirect: '/services/loading' },
             { path: '/playground', name: 'playground', component: page('PlaygroundPage'), meta: { title: '实验场', nav: 'playground' } },

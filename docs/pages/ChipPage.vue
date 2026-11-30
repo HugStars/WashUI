@@ -30,6 +30,14 @@
             </div>
         </DemoBlock>
 
+        <DemoBlock title="禁用" description="disabled 阻止点击与键盘操作，并为按钮设置原生 disabled。">
+            <div class="doc_row">
+                <AppChip disabled>不可用</AppChip>
+                <AppChip disabled selected>已选中但禁用</AppChip>
+                <AppChip disabled size="sm">紧凑禁用</AppChip>
+            </div>
+        </DemoBlock>
+
         <template #api>
             <ApiTable :rows="propsRows" />
             <ApiTable title="事件" kind="events" :rows="eventRows" />
@@ -55,6 +63,7 @@ const propsRows = [
     { name: 'selected', type: 'boolean', default: 'false', desc: '选中状态' },
     { name: 'text', type: 'string', default: "''", desc: '文本内容；默认插槽优先' },
     { name: 'frosted', type: 'boolean', default: 'false', desc: '白色磨砂半透明表面，与 AppPopover 一致' },
+    { name: 'disabled', type: 'boolean', default: 'false', desc: '禁用交互，设置原生 disabled' },
     { name: 'size', type: 'sm | md', default: 'sm', desc: '标记尺寸；sm 为 26px 高' },
 ]
 

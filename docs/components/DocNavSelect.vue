@@ -41,6 +41,11 @@ function Go(value) {
     max-width: 320px;
 }
 
+/* * 标题栏空间紧凑，下拉框固定 28px */
+.doc_header_nav .wa_select_trigger.wa_select_sm {
+    min-height: 28px;
+}
+
 @media (max-width: 860px) {
 
     .doc_header_nav {

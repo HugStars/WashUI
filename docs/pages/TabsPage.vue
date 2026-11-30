@@ -1,6 +1,6 @@
 <template>
     <DocPage category="导航" name="AppTabs" title="标签页"
-        description="参考 AppShell 导航实现的标签切换组件，选中背景会滑动并带弹性反馈。支持 nav / plain / group 三种外观、透明背景、尺寸与可选面板；fill 或 overflow=more 时标签等宽铺满，overflow=scroll 时标签栏滚到两端后还能拉出一段并回弹。">
+        description="参考 AppShell 导航实现的标签切换组件，选中背景会滑动并带弹性反馈。支持 nav / plain / group 三种外观、pill / rect 形状、透明背景、尺寸与可选面板；fill 或 overflow=more 时标签等宽铺满，overflow=scroll 时标签栏滚到两端后还能拉出一段并回弹。">
         <DemoBlock title="基础" description="v-model 绑定选中项的 name；写入默认插槽时渲染面板，插槽可拿到当前项。">
             <AppTabs v-model="tab" :items="tabs">
                 <template #default="{ active, item }">
@@ -24,6 +24,15 @@
         <DemoBlock title="按钮组"
             description="variant=group：整体是一组按钮。未选中为描边按钮，选中切换为主按钮；容器本身透明，不再使用磨砂底和滑块。">
             <AppTabs v-model="groupTab" variant="group" :items="tabs" />
+        </DemoBlock>
+
+        <DemoBlock title="矩形标签"
+            description="shape=rect 把外框、标签和滑块统一为小圆角矩形，并切换为紧凑尺寸；支持 nav、plain 与 fill。">
+            <div class="doc_tabs_stack">
+                <AppTabs v-model="rectTab" shape="rect" :items="tabs" />
+                <AppTabs v-model="rectFillTab" fill shape="rect" :items="tabs" />
+                <AppTabs v-model="rectPlainTab" variant="plain" shape="rect" :items="tabs" />
+            </div>
         </DemoBlock>
 
         <DemoBlock title="无面板" description="不写默认插槽时只渲染标签栏，不生成面板容器。">
@@ -71,6 +80,9 @@ const tab = ref('overview')
 const plainTab = ref('usage')
 const transparentTab = ref('overview')
 const groupTab = ref('overview')
+const rectTab = ref('overview')
+const rectFillTab = ref('overview')
+const rectPlainTab = ref('overview')
 const noPanelTab = ref('api')
 const smTab = ref('home')
 const mdTab = ref('home')
@@ -121,6 +133,7 @@ const propsRows = [
     { name: 'items', type: 'Array<{ value, label, icon?, disabled?, badge? }>', default: '[]', desc: '标签项；badge 支持数字、true 或 { text, dot, tone, draggable, max }' },
     { name: 'variant', type: 'nav | plain | group', default: 'nav', desc: 'nav 带外框；plain 无边框、无外框、无阴影；group 为按钮组样式（白磨砂底 + 黑色高亮 + hover 内描边）' },
     { name: 'transparent', type: 'boolean', default: 'false', desc: '去掉磨砂、背景、边框和阴影' },
+    { name: 'shape', type: 'pill | rect', default: 'pill', desc: '外框、标签与滑块形状；rect 为紧凑小圆角矩形' },
     { name: 'size', type: 'sm | md', default: 'sm', desc: '标签尺寸' },
     { name: 'fill', type: 'boolean', default: 'false', desc: '标签等宽铺满；overflow=more 时默认开启' },
     { name: 'overflow', type: 'scroll | more', default: 'scroll', desc: '元素过多时横向滚动，或收进“更多”按钮；more 模式下可见标签等宽铺满' },

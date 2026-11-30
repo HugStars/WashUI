@@ -34,6 +34,13 @@
             </div>
         </DemoBlock>
 
+        <DemoBlock title="清空" description="clearable 在有值时显示清空按钮，点击后清空并重新聚焦。">
+            <div class="doc_textarea_grid">
+                <AppTextarea v-model="clearableText" label="可清空" :rows="2" placeholder="输入后右上角出现清空按钮"
+                    clearable />
+            </div>
+        </DemoBlock>
+
         <DemoBlock title="校验、只读与禁用" description="rule 校验失败会显示错误边框与文案；readonly 和 disabled 都会阻止编辑。">
             <div class="doc_textarea_grid">
                 <AppTextarea v-model="invalid" label="校验" :rule="requiredRule" :rows="2" />
@@ -88,6 +95,7 @@ const resizeHorizontal = ref('')
 const resizeVertical = ref('')
 const small = ref('')
 const medium = ref('')
+const clearableText = ref('')
 const invalid = ref('')
 const frosted = ref('')
 const frostedInvalid = ref('')
@@ -107,6 +115,7 @@ const propsRows = [
     { name: 'wrap', type: 'soft | hard | off', default: 'soft', desc: '原生换行方式' },
     { name: 'maxlength', type: 'number | string', default: 'undefined', desc: '原生最大长度' },
     { name: 'showCount', type: 'boolean', default: 'false', desc: '在底部右侧显示字数统计' },
+    { name: 'clearable', type: 'boolean', default: 'false', desc: '有值时显示清空按钮' },
     { name: 'resize', type: 'none | both | horizontal | vertical', default: 'none', desc: '拖动缩放方向' },
     { name: 'size', type: 'sm | md', default: 'sm', desc: '默认 sm，md 使用更大字号与内边距' },
     { name: 'frosted', type: 'boolean', default: 'false', desc: '白色磨砂半透明表面，与 AppPopover 一致' },
@@ -118,6 +127,7 @@ const propsRows = [
 const eventRows = [
     { name: 'update:modelValue', type: 'string', desc: '输入值变化' },
     { name: 'change', type: 'string', desc: '输入值变化时同步触发' },
+    { name: 'clear', type: '—', desc: '点击清空按钮' },
 ]
 
 const slotRows = [

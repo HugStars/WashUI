@@ -76,7 +76,7 @@ app.mount('#app')
 
 ```html
 <template>
-    <AppShell :nav="nav" :active="route.name" @navigate="go">
+    <AppShell root="body" :items="nav" :active="route.name" @navigate="go">
         <PageHeader :title="route.meta.title || '首页'" />
 
         <RouterView v-slot="{ Component }">
@@ -93,42 +93,54 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 const nav = [
-    { name: 'home', label: '首页', icon: 'home' },
-    { name: 'list', label: '列表', icon: 'list' },
+    { value: 'home', label: '首页', icon: 'home' },
+    { value: 'list', label: '列表', icon: 'list' },
 ]
 
 function go(item) {
-    if (route.name !== item.name) router.push({ name: item.name })
+    if (route.name !== item.value) router.push({ name: item.value })
 }
 </script>
 ```
 
 PageHeader 必须放在 AppShell 内，并且放在 RouterView 与 PageTransition 外。PageTransition 要求页面组件是单根元素。
+PageHeader 默认只过渡标题；需要整块 Header 重新进入时设置 `transition="header"`，并把路由 `fullPath` 传给 `transition-key`。整块模式会重建 `center` 与 `actions`，适合这些区域完全跟随路由的场景。
 
 ## 组件
 
 | 组件 | 参数 | 事件 | 插槽 |
 | --- | --- | --- | --- |
 | `AppButton` | `variant`、`size`、`type`、`loading`、`disabled` | 原生 `click` | 默认 |
-| `AppCard` | `title`、`compact` | 无 | 默认、`title`、`extra`、`footer` |
+| `AppCard` | `title`、`compact`、`frosted` | 无 | 默认、`title`、`actions`、`footer` |
 | `AppCode` | `code`、`lang`、`showLineNumbers`、`showLang`、`copyable`、`maxHeight` | 无 | 无 |
-| `AppChip` | `active`、`text` | 原生 `click` | 默认 |
+| `AppChip` | `selected`、`text`、`frosted`、`disabled`、`size` | 原生 `click` | 默认 |
+| `AppAvatar` | `src`、`alt`、`name`、`size`、`shape`、`status`、`statusLabel`、`bordered` | 无 | 无 |
+| `AppDivider` | `vertical`、`dashed`、`inset`、`spacing`、`text`、`labelPosition` | 无 | 默认 |
 | `AppStat` | `label`、`value` | 无 | 默认、`label` |
 | `AppEmpty` | `text` | 无 | 默认、`action` |
 | `AppIcon` | `name`、`icon`、`size`、`strokeWidth`、`morph`、`spring`、`reducedMotion` | 无 | 无 |
 | `AppThemeToggle` | `size` | `change` | 无 |
 | `AppSpinner` | `size` | 无 | 无 |
 | `AppSkeleton` | `width`、`height`、`radius` | 无 | 无 |
-| `AppInput` | `modelValue`、`label`、`hint`、`error`、`rule`、`type`、`size`、`clearable`、`frosted`、`disabled`、`readonly` | `update:modelValue`、`clear` | `label`、`prefix`、`suffix` |
-| `AppTextarea` | `modelValue`、`label`、`hint`、`error`、`rule`、`rows`、`cols`、`wrap`、`maxlength`、`showCount`、`resize`、`size`、`frosted`、`disabled`、`readonly` | `update:modelValue` | `label` |
+| `AppInput` | `modelValue`、`label`、`hint`、`error`、`rule`、`type`、`size`、`clearable`、`maxlength`、`showCount`、`frosted`、`disabled`、`readonly` | `update:modelValue`、`change`、`clear` | `label`、`prefix`、`suffix` |
+| `AppTextarea` | `modelValue`、`label`、`hint`、`error`、`rule`、`rows`、`cols`、`wrap`、`maxlength`、`showCount`、`clearable`、`resize`、`size`、`frosted`、`disabled`、`readonly` | `update:modelValue`、`change`、`clear` | `label` |
+| `AppForm` | `model`、`rules`、`labelPosition`、`labelAlign`、`labelWidth`、`gap` | `submit`、`validate` | 默认 |
+| `AppFormItem` | `prop`、`label`、`hint`、`error`、`required`、`rule`、`labelPosition`、`labelAlign`、`labelWidth` | 无 | 默认、`label` |
 | `AppSelect` | `modelValue`、`options`、`groups`、`label`、`hint`、`error`、`rule`、`placeholder`、`size`、`checkPosition`、`frosted`、`disabled` | `update:modelValue`、`change` | `label` |
 | `AppSelectPanel` | `modelValue`、`options`、`groups`、`emptyText` | `select` | 无 |
 | `AppUpload` | `modelValue`、`label`、`hint`、`error`、`accept`、`multiple`、`maxSize`、`maxCount`、`disabled` | `update:modelValue`、`change`、`reject`、`remove` | 无 |
 | `AppPanel` | `title`、`description`、`tone`、`compact` | 无 | 默认、`title`、`actions`、`footer` |
 | `AppPopover` | `open`、`placement`、`offset`、`width`、`matchTrigger`、`role`、`ariaLabel`、`disabled`、`closeOnOutside`、`closeOnEsc` | `update:open`、`open`、`close` | `trigger`、默认 |
-| `AppDialog` | `open`、`title`、`ariaLabel`、`describedBy`、`width`、`closable`、`closeOnMask`、`closeOnEsc`、`gesture` | `update:open`、`close` | 默认、`title`、`footer` |
+| `AppDialog` | `open`、`title`、`ariaLabel`、`describedBy`、`width`、`closable`、`closeOnMask`、`closeOnEsc`、`gesture`、`frosted` | `update:open`、`close` | 默认、`title`、`footer` |
+| `AppDrawer` | `open`、`title`、`ariaLabel`、`placement`、`size`、`closable`、`closeOnMask`、`closeOnEsc`、`frosted` | `update:open`、`close` | 默认、`title`、`footer` |
+| `AppImagePreview` | `open`、`images`、`index`、`mode`、`loop`、`closable`、`closeOnMask`、`closeOnEsc`、`showList`、`wheelZoom`、`doubleClickZoom`、`maxScale`、`ariaLabel`、`errorText`、`emptyText`、`hint` | `update:open`、`update:index`、`update:mode`、`close` | `footer` |
+| `AppProgress` | `value`、`max`、`type`、`tone`、`size`、`indeterminate`、`showLabel`、`label`、`diameter`、`strokeWidth` | 无 | 无 |
+| `AppStack` | `direction`、`gap`、`align`、`justify`、`wrap`、`inline`、`as` | 无 | 默认 |
+| `AppGrid` | `columns`、`min`、`gap`、`align`、`dense`、`as` | 无 | 默认 |
+| `AppRow` | `gap`、`align` | 无 | 默认 |
+| `AppCol` | `span`、`sm`、`as` | 无 | 默认 |
 
-`AppButton` 的 `variant`：`default`、`primary`、`line`、`danger`、`icon`；`size`：`md`、`sm`。
+`AppButton` 的 `variant`：`default`、`primary`、`line`、`danger`；`size`：`md`、`sm`。
 
 `AppCode` 基于 Speed-highlight，`lang` 支持 `js`、`ts`、`html`、`css`、`json`、`md`、`py`、`bash`、`sql`、`go`、`java`、`c`、`rs`、`yaml`、`xml` 等 34 种语言，也接受 `javascript`、`python`、`shell` 等常见别名。完整列表与标签从 `codeLanguages` 导入：
 
@@ -165,6 +177,7 @@ import { AppButton, AppShell } from 'wash-ui'
 `createUi()` 会全量注册所有组件；需要 tree-shaking 时使用上面的子路径导入，并手动注册需要的组件。
 `AppPanel` 的 `tone`：`default`、`success`、`warning`、`help`、`danger`。
 `AppDialog` 是受控组件，必须使用 `v-model:open`。
+`AppImagePreview` 的 `images` 支持字符串或 `{ src, origin, alt }`；优先加载 `origin`，失败时回退 `src`。单图模式支持滚轮 / 双指缩放、双击放大、放大后拖动，列表模式适合连续浏览长图。
 
 ## 图标
 
@@ -226,16 +239,16 @@ app.use(createUi({
 | 布局 | 参数 | 事件 | 插槽 |
 | --- | --- | --- | --- |
 | `AppRouteBar` | `loading` | 无 | 无 |
-| `AppShell` | `nav`、`active`、`loading`、`navLayout` | `navigate` | 默认、`footer` |
+| `AppShell` | `items`、`groups`、`active`、`navLayout`、`autoHideNav`、`autoHideThreshold`、`root` | `update:active`、`navigate` | 默认、`footer` |
 | `PageBar` | `bleed` | 无 | 默认 |
-| `PageHeader` | `title` | 无 | 默认、`center`、`actions` |
+| `PageHeader` | `title`、`align`、`transition`、`transitionKey` | 无 | 默认、`title`、`icon`、`icon-left`、`icon-right`、`center`、`actions` |
 | `PageTransition` | 无 | 无 | 默认 |
 
 `navLayout`：`auto`（默认，桌面仅图标、移动端图标+文本）、`inline`、`stacked`、`icon`、`text`。
+`root` 传 CSS 选择器或 HTMLElement 时，直接把 `wa_shell` 类挂到该元素并通过 Teleport 渲染内容，不再额外创建包裹层；例如 Vue 应用挂载到 body 时传 `root="body"`。
 `PageBar` 桌面端在原位置渲染，移动端（≤860px）自动投递到 `AppShell` 顶部标题栏下方，共用标题栏的磨砂背景；`bleed` 会抵消标题栏的左右内边距，并通过 `--wa_page_bar_inset` 把标题栏内边距暴露给插槽内容，`AppTabs` 已内置适配。
-`AppShell` 的 `loading` 不传时自动跟随 `routeLoading`。
 
-`AppShell` 已内置 `AppRouteBar`。自定义布局时可以单独放到应用根部：
+`AppShell` 不再内置 `AppRouteBar`。需要顶部进度条时，把它单独放到应用根部：
 
 ```vue
 <AppRouteBar />

@@ -1,6 +1,6 @@
 <template>
     <DocPage category="基础" name="AppIconButton" title="图标按钮"
-        description="只承载图标的独立按钮，支持 xs / sm / md / lg 尺寸、描边、磨砂、选中与加载态。图标尺寸默认跟随按钮尺寸，也可以用 iconSize 单独覆盖。">
+        description="只承载图标的独立按钮，支持 xs / sm / md / lg 尺寸、方形或圆形、描边、磨砂、选中与加载态。图标尺寸默认跟随按钮尺寸，也可以用 iconSize 单独覆盖。">
         <DemoBlock title="尺寸" description="xs / sm / md / lg 对应 24 / 28 / 32 / 36 的正方形按钮，图标尺寸自动适配。">
             <div class="doc_row">
                 <AppIconButton name="settings" label="设置" size="xs" />
@@ -16,6 +16,15 @@
                 <AppIconButton name="chevron" label="查看" variant="line" />
                 <AppIconButton name="play-fill" label="运行" variant="solid" />
                 <AppIconButton name="trash" label="删除" variant="danger" />
+            </div>
+        </DemoBlock>
+
+        <DemoBlock title="外形" description="shape=circle 使用正圆；默认 square 使用控件圆角。">
+            <div class="doc_row">
+                <AppIconButton name="settings" label="设置" shape="circle" />
+                <AppIconButton name="refresh" label="刷新" variant="line" shape="circle" />
+                <AppIconButton name="play-fill" label="运行" variant="solid" shape="circle" />
+                <AppIconButton name="trash" label="删除" variant="danger" shape="circle" />
             </div>
         </DemoBlock>
 
@@ -55,6 +64,7 @@ const propsRows = [
     { name: 'iconSize', type: 'number | string', default: '跟随 size', desc: '图标尺寸，覆盖按按钮尺寸自动计算的值' },
     { name: 'size', type: 'xs | sm | md | lg', default: 'sm', desc: '按钮尺寸，对应 24 / 28 / 32 / 36px' },
     { name: 'variant', type: 'ghost | line | solid | danger', default: 'ghost', desc: '视觉类型' },
+    { name: 'shape', type: 'square | circle', default: 'square', desc: '外形；circle 使用正圆' },
     { name: 'type', type: 'button | submit | reset', default: 'button', desc: '原生 button type' },
     { name: 'frosted', type: 'boolean', default: 'false', desc: '白色磨砂半透明表面' },
     { name: 'active', type: 'boolean', default: 'false', desc: '选中/开启态，同时输出 aria-pressed' },

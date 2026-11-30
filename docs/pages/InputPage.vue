@@ -38,6 +38,12 @@
             </div>
         </DemoBlock>
 
+        <DemoBlock title="字数统计" description="show-count 在底部右侧显示字数；声明 maxlength 时显示当前/上限，并同步限制输入长度。">
+            <div class="doc_grid">
+                <AppInput v-model="limited" label="标题" placeholder="最多 20 字" :maxlength="20" show-count />
+            </div>
+        </DemoBlock>
+
         <DemoBlock title="磨砂" description="frosted 使用与 AppPopover 一致的玻璃表面与模糊。">
             <div class="doc_frosted_stage">
                 <div class="doc_grid">
@@ -76,6 +82,7 @@ const endpoint = ref('')
 const timeout = ref('3000')
 const token = ref('')
 const small = ref('')
+const limited = ref('')
 const frostedValue = ref('')
 const frostedInvalid = ref('')
 const ruleName = ref('')
@@ -94,6 +101,8 @@ const propsRows = [
     { name: 'type', type: 'string', default: 'text', desc: '原生 input type' },
     { name: 'size', type: 'string', default: 'sm', desc: '默认 sm，可选 md' },
     { name: 'clearable', type: 'boolean', default: 'false', desc: '显示清空按钮' },
+    { name: 'maxlength', type: 'number | string', default: 'undefined', desc: '原生最大长度；配合 showCount 显示上限' },
+    { name: 'showCount', type: 'boolean', default: 'false', desc: '在底部右侧显示字数统计' },
     { name: 'frosted', type: 'boolean', default: 'false', desc: '白色磨砂半透明表面，与 AppPopover 一致' },
     { name: 'disabled', type: 'boolean', default: 'false', desc: '禁用' },
     { name: 'readonly', type: 'boolean', default: 'false', desc: '只读' },

@@ -80,6 +80,21 @@ pnpm dev
 -   优化 Table 固定列计算、Tabs 布局监听、SelectPanel resize 合并与 reduced-motion 单例。
 -   类型生成只输出真实导出组件，补全 `loadingManager` 与 `router.navigate` 类型。
 
+## 0.6.0 开发中（未发布）
+
+-   新增 `AppForm` / `AppFormItem`：字段布局、统一提交、字段规则、重置与清空校验。
+-   新增 `AppDivider`、`AppStack`、`AppGrid`、`AppRow` / `AppCol`：分隔线与布局原子。
+-   新增 `AppDrawer`、`AppProgress`、`AppAvatar`：侧滑面板、进度与头像展示。
+-   新增 `AppImagePreview`：全屏图片浏览，支持缩放、拖动、切换与单列列表模式。
+-   `AppTabs` 增加 `shape="rect"` 小圆角矩形；`AppRadioGroup` 的 `size` 支持默认单选尺寸；`AppNavMenu` 增加 `auto-scroll` 关闭选中项自动居中。
+-   `PageHeader` 支持标题与整块过渡；`AppSelect` 打开面板时与输入框 focus 使用同一视觉。
+-   文档站增加 PWA 离线缓存、构建期预缓存清单与安装图标。
+-   修复周选择跨年使用自然年、Dialog 页面锁遗漏动态节点、ChoiceList 单选键盘导航、Router 重叠导航 loading。
+-   修复 Drawer 打开过冲与离场动画，Form 错误文案改为绝对定位，出现时不再推挤同排字段。
+-   AppInput 在 AppFormItem 内启用裸字段模式，跳过重复的 label、提示和 `.wa_field` 包装。
+-   `AppChip` 补 `disabled`，`AppInput` 补 `showCount` / `maxlength`，`AppTextarea` 补 `clearable`。
+-   新增 `getISOWeekYear`、`normalizeRules`、`checkRule` 导出。
+
 ## 设计理念
 
 1. **变量先行**：颜色、圆角、间距、阴影、层级、动画时长都来自 CSS 变量，组件不写死主题色或秒数；换主题、调节奏只改一处。
@@ -94,7 +109,7 @@ pnpm dev
 ### 磨砂表面
 
 -   `frosted` 统一使用 `--wa_color_glass` + `--wa_frosted_filter`，与 `AppPopover` 面板一致。
--   已支持 Button、Select、Input、Textarea、Chip、Tag、Card；Dialog 的 `frosted` 作用于面板，遮罩只负责变暗，不参与模糊。
+-   已支持 Button、Select、Input、Textarea、Chip、Tag、Card；Dialog / Drawer 的 `frosted` 作用于面板，遮罩只负责变暗，不参与模糊。
 -   磨砂元素本身及其祖先不要同时做 opacity 入场，避免 Chromium 丢掉 `backdrop-filter`。
 
 ## 动效规范
@@ -269,17 +284,22 @@ onSearch.cancel()
 -   [x] 圆角统一为 24 / 16 / 8 / 6 四档
 -   [x] 新增 `AppList` / `AppListRow`、`AppHint`、`AppPinInput`
 -   [x] 新增 `AppDatePicker` / `AppTimePicker` / `AppDateTimePicker` / `AppColorPicker`
--   [x] `AppPanel` 支持 `tip` / `soft` / `plain` 三种形态
+-   [x] 新增 `AppPanel` 支持 `tip` / `soft` / `plain` 三种形态
 -   [x] 表格行入场、分页滑块、校验高度过渡、角标松手清除
 -   [x] 移动端 AppShell 手势隐藏导航与长按震动统一
 -   [x] 实验场重构为标签式编辑器、可拖拽分栏、视口切换与全屏预览
 -   [x] 组件 / 布局 / 能力总览入口卡片统一为 `DocEntryCard`
+-   [x] 新增 `AppForm` / `AppFormItem`，统一字段布局与提交校验
+-   [x] 新增 `AppDivider`、`AppStack` / `AppGrid` / `AppRow` / `AppCol`
+-   [x] 新增 `AppDrawer`、`AppProgress`、`AppAvatar`
+-   [x] 新增 `AppImagePreview` 图片预览，支持缩放、拖动与列表模式
+-   [x] 文档站增加 PWA 离线缓存与构建期预缓存清单
 -   [ ] 补齐 ChoiceList 更多自定义触发器示例
 -   [ ] 为 PageBar 补充更多插槽内容示例与移动端回归
 -   [ ] 为表单 `rule` 增加异步校验与跨字段校验
 -   [ ] 为 Radio / RadioGroup 增加浏览器回归用例
 -   [ ] 形成正式的版本迁移指南
--   [ ] 按路线图实现 Form、Tree 等计划组件
+-   [ ] 按路线图继续实现 Tree、Dropdown / Menu 等 P1 组件
 
 ## 发版流程
 

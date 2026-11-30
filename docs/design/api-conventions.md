@@ -6,6 +6,8 @@
 -   **原则**：一次改到位，不做兼容层；旧名字直接移除，文档同步更新
 
 > 0.5.1 为修复与工具函数补丁，不改变 0.5.0 的 breaking API；日期/颜色解析、字段校验和类型导出以当前实现为准。
+>
+> 0.6.0 增补 AppForm / AppFormItem、AppDrawer、AppProgress、AppAvatar、AppImagePreview、AppDivider 与布局原子，继续遵循本稿的 `modelValue`、`tone`、`size` 与无障碍约定。
 
 ## 1. 总原则
 
@@ -98,6 +100,8 @@ ariaLabel
 -   `update:modelValue(value)`
 -   `change(value)`
 -   `clear()`（有清除按钮时）
+
+表单级校验使用 `AppForm` 的 `rules`，以字段 `prop` 为键，值复用字段的 `rule` 对象或数组；`AppFormItem` 负责标签、错误与失焦校验。控件进入 `AppFormItem` 后使用裸字段模式，自身的 `label` / `hint` / `error` 由 FormItem 接管。
 
 实施范围：
 

@@ -9,12 +9,27 @@ function GetChannel() {
     channel = new BroadcastChannel(PLAYGROUND_CHANNEL)
     channel.onmessage = event => {
         const data = event.data || {}
-        if (!pending) return
+        if (!pending || data.token !== pending.token) return
 
-        if (data.type === 'pong' && data.token === pending.token) {
+        // 第一次响应决定目标标签页，后续标签页的 ready / pong 直接忽略
+        if (!pending.target && (data.type === 'pong' || data.type === 'ready') && data.tabId) {
+            pending.target = data.tabId
             SendPending()
-        } else if (data.type === 'ready') {
-            SendPending()
+            return
+        }
+
+        if (data.target !== pending.target) return
+
+        if (data.type === 'applied') {
+            const current = pending
+            pending = null
+            ClearTimers(current)
+            current.onSuccess?.()
+            return
+        }
+
+        if (data.type === 'error') {
+            FailPending(data.message || '实验场执行失败')
         }
     }
 
@@ -27,20 +42,33 @@ function ClearTimers(item) {
     item.timers = []
 }
 
-function SendPending() {
-    if (!channel || !pending) return
+function FailPending(message) {
+    if (!pending) return
 
     const current = pending
     pending = null
+    ClearTimers(current)
+    current.onError?.(new Error(message))
+}
+
+// 只把代码发给选中的标签页，并在对方确认执行后才提示成功
+function SendPending() {
+    if (!channel || !pending || !pending.target) return
+
+    const current = pending
     ClearTimers(current)
 
     channel.postMessage({
         type: 'code',
         token: current.token,
+        target: current.target,
         code: current.code,
     })
 
-    current.onSuccess?.()
+    current.timers.push(setTimeout(() => {
+        if (pending !== current) return
+        FailPending('实验场已接收，但执行没有完成')
+    }, 6000))
 }
 
 export function OpenInPlayground(code, options = {}) {
@@ -61,7 +89,7 @@ export function OpenInPlayground(code, options = {}) {
     pending = null
 
     const timers = []
-    pending = { token, code, opened: false, onSuccess, onError, timers }
+    pending = { token, code, target: '', opened: false, onSuccess, onError, timers }
 
     function Later(delay, action) {
         timers.push(setTimeout(action, delay))
@@ -74,11 +102,7 @@ export function OpenInPlayground(code, options = {}) {
 
     function Fail(message) {
         if (pending?.token !== token) return
-
-        const current = pending
-        pending = null
-        ClearTimers(current)
-        onError?.(new Error(message))
+        FailPending(message)
     }
 
     Ping()

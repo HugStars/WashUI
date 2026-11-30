@@ -1,6 +1,6 @@
 <template>
-    <AppShell :items="nav" :active="active" @navigate="go" auto-hide-nav>
-        <PageHeader>
+    <AppShell root="body" :items="nav" :active="active" @navigate="go" auto-hide-nav>
+        <PageHeader :transition-key="title">
             <span>{{ title }}</span>
             <code v-if="currentName" class="doc_header_name">{{ currentName }}</code>
             <template #center>
@@ -17,11 +17,17 @@
             </template>
         </PageHeader>
 
-        <RouterView v-slot="{ Component }">
-            <PageTransition>
-                <component :is="Component" />
-            </PageTransition>
-        </RouterView>
+        <div class="doc_layout" :class="{ doc_layout_side: section }">
+            <DocSideNav v-if="section" :section="section" />
+
+            <div class="doc_layout_main">
+                <RouterView v-slot="{ Component }">
+                    <PageTransition>
+                        <component :is="Component" :key="route.fullPath" />
+                    </PageTransition>
+                </RouterView>
+            </div>
+        </div>
 
         <template #footer>
             <span class="wa_mono">wash-ui</span>
@@ -36,12 +42,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { AppThemeToggle } from 'wash-ui'
 import DocNavSelect from './components/DocNavSelect.vue'
 import DocSearch from './components/DocSearch.vue'
-import { nav, pageNav } from './site.js'
+import DocSideNav from './components/DocSideNav.vue'
+import { nav, pageNav, sections } from './site.js'
 
 const route = useRoute()
 const router = useRouter()
 const active = computed(() => route.meta.nav || route.name)
 const title = computed(() => route.meta.title || '文档')
+const section = computed(() => sections[route.meta.section] || null)
 // 组件页在顶部标题后补一个组件名，概览页没有 component 或不以大写开头时自动省略
 const currentName = computed(() => {
     const component = pageNav.find(item => item.name === route.name)?.component
@@ -84,6 +92,31 @@ function go(item) {
     --doc_side_width: 240px;
     --doc_side_padding: 10px;
     --doc_side_radius: 18px;
+}
+
+.doc_layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+}
+
+.doc_layout>* {
+    min-width: 0;
+}
+
+.doc_layout_side {
+    grid-template-columns: var(--doc_side_width) minmax(0, 1fr);
+}
+
+.doc_layout_main {
+    min-width: 0;
+}
+
+@media (max-width: 860px) {
+    .doc_layout_side {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
 }
 
 /* 文档里的网格/堆叠/横排已经有 gap，避免和组件默认的纵向字段间距叠加 */

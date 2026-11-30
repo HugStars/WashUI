@@ -1,46 +1,41 @@
 <template>
-    <div class="doc_layout" :class="{ doc_layout_side: section }">
-        <DocSideNav v-if="section" :section="section" />
+    <article class="doc_article">
+        <header class="doc_head">
+            <div class="doc_head_title">
+                <h1 class="doc_title">
+                    <slot name="title">{{ title }}</slot>
+                </h1>
+                <AppTag v-if="name" class="doc_name_tag" :text="name" mono :expand="false" />
+                <AppTag v-if="category" :text="category" :expand="false" />
+            </div>
+            <p v-if="description" class="doc_desc">{{ description }}</p>
+        </header>
 
-        <article class="doc_article">
-            <header class="doc_head">
-                <div class="doc_head_title">
-                    <h1 class="doc_title">
-                        <slot name="title">{{ title }}</slot>
-                    </h1>
-                    <AppTag v-if="name" class="doc_name_tag" :text="name" mono :expand="false" />
-                    <AppTag v-if="category" :text="category" :expand="false" />
-                </div>
-                <p v-if="description" class="doc_desc">{{ description }}</p>
-            </header>
+        <slot />
 
-            <slot />
+        <section v-if="$slots.api" class="doc_block">
+            <h2 class="doc_h2">API</h2>
+            <slot name="api" />
+        </section>
 
-            <section v-if="$slots.api" class="doc_block">
-                <h2 class="doc_h2">API</h2>
-                <slot name="api" />
-            </section>
-
-            <footer v-if="prev || next" class="doc_pager">
-                <RouterLink v-if="prev" :to="prev.path" class="doc_pager_link">
-                    <span>上一页</span>
-                    <b>{{ pageLabel(prev) }}</b>
-                </RouterLink>
-                <RouterLink v-if="next" :to="next.path" class="doc_pager_link doc_pager_next">
-                    <span>下一页</span>
-                    <b>{{ pageLabel(next) }}</b>
-                </RouterLink>
-            </footer>
-        </article>
-    </div>
+        <footer v-if="prev || next" class="doc_pager">
+            <RouterLink v-if="prev" :to="prev.path" class="doc_pager_link">
+                <span>上一页</span>
+                <b>{{ pageLabel(prev) }}</b>
+            </RouterLink>
+            <RouterLink v-if="next" :to="next.path" class="doc_pager_link doc_pager_next">
+                <span>下一页</span>
+                <b>{{ pageLabel(next) }}</b>
+            </RouterLink>
+        </footer>
+    </article>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { AppTag } from 'wash-ui'
-import { orderedPageNav, pageLabel, sections } from '../site.js'
-import DocSideNav from './DocSideNav.vue'
+import { orderedPageNav, pageLabel } from '../site.js'
 
 defineProps({
     title: {
@@ -62,28 +57,12 @@ defineProps({
 })
 
 const route = useRoute()
-// 桌面端左侧面板与移动端 Header 下拉共用同一份 section 配置。
-const section = computed(() => sections[route.meta.section] || null)
 const index = computed(() => orderedPageNav.findIndex(item => item.name === route.name))
 const prev = computed(() => index.value > 0 ? orderedPageNav[index.value - 1] : null)
 const next = computed(() => index.value >= 0 && index.value < orderedPageNav.length - 1 ? orderedPageNav[index.value + 1] : null)
 </script>
 
 <style>
-.doc_layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-}
-
-.doc_layout>* {
-    min-width: 0;
-}
-
-.doc_layout_side {
-    grid-template-columns: var(--doc_side_width) minmax(0, 1fr);
-}
-
 .doc_article {
     min-width: 0;
     max-width: 880px;
@@ -167,11 +146,6 @@ const next = computed(() => index.value >= 0 && index.value < orderedPageNav.len
 }
 
 @media (max-width: 860px) {
-    .doc_layout_side {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 16px;
-    }
-
     .doc_article {
         padding: var(--doc_side_radius);
     }

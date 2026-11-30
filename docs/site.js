@@ -24,6 +24,8 @@ export const componentGroups = [
             { name: 'card', label: '卡片', component: 'AppCard', page: 'CardPage', path: '/components/card', summary: '内容分组容器，支持标题、额外区与页脚。' },
             { name: 'code', label: '代码', component: 'AppCode', page: 'CodePage', path: '/components/code', summary: '基于 Speed-highlight 的代码块，支持多语言、行号与复制。' },
             { name: 'chip', label: '标记', component: 'AppChip', page: 'ChipPage', path: '/components/chip', summary: '轻量筛选与状态标记。' },
+            { name: 'avatar', label: '头像', component: 'AppAvatar', page: 'AvatarPage', path: '/components/avatar', summary: '图片头像、首字回退与状态点。' },
+            { name: 'divider', label: '分隔线', component: 'AppDivider', page: 'DividerPage', path: '/components/divider', summary: '横向或纵向分隔，支持文案、虚线与收缩。' },
             { name: 'tag', label: '标签', component: 'AppTag', page: 'TagPage', path: '/components/tag', summary: '静态属性与状态标签，支持色调、磨砂与展开动画。' },
             { name: 'badge', label: '消息角标', component: 'AppBadge', page: 'BadgePage', path: '/components/badge', summary: '未读数量与状态角标，支持拖拽断开清除。' },
             { name: 'stat', label: '统计', component: 'AppStat', page: 'StatPage', path: '/components/stat', summary: '紧凑的指标展示。' },
@@ -51,6 +53,7 @@ export const componentGroups = [
         title: '表单',
         items: [
             { name: 'input', label: '输入框', component: 'AppInput', page: 'InputPage', path: '/components/input', summary: '带标签、提示与校验的输入框。' },
+            { name: 'form', label: '表单', component: 'AppForm', page: 'FormPage', path: '/components/form', summary: '字段布局、统一校验、提交与重置。' },
             { name: 'switch', label: '开关', component: 'AppSwitch', page: 'SwitchPage', path: '/components/switch', summary: '二选一状态切换，支持标签对齐、尺寸与禁用。' },
             { name: 'stepper', label: '步进器', component: 'AppStepper', page: 'StepperPage', path: '/components/stepper', summary: '加减按钮与输入结合的精确数值步进。' },
             { name: 'slider', label: '滑块', component: 'AppSlider', page: 'SliderPage', path: '/components/slider', summary: '连续区间内选择数值，支持步长吸附、键盘操作与数值展示。' },
@@ -75,6 +78,8 @@ export const componentGroups = [
             { name: 'panel', label: '展示框', component: 'AppPanel', page: 'PanelPage', path: '/components/panel', summary: '带色调的状态与信息展示。' },
             { name: 'popover', label: '弹出框', component: 'AppPopover', page: 'PopoverPage', path: '/components/popover', summary: '点击触发、浮层展示内容。' },
             { name: 'dialog', label: '弹框', component: 'AppDialog', page: 'DialogPage', path: '/components/dialog', summary: '受控弹框，含焦点陷阱与移动端手势。' },
+            { name: 'drawer', label: '抽屉', component: 'AppDrawer', page: 'DrawerPage', path: '/components/drawer', summary: '从屏幕边缘滑入的模态面板，支持四个方向。' },
+            { name: 'image-preview', label: '图片预览', component: 'AppImagePreview', page: 'ImagePreviewPage', path: '/components/image-preview', summary: '全屏图片浏览，支持缩放、拖动、切换与列表模式。' },
             { name: 'tooltip', label: '文字提示', component: 'AppTooltip', page: 'TooltipPage', path: '/components/tooltip', summary: '跟随触发器的悬停提示，默认出现在右下方。' },
             { name: 'hint', label: '提示文本', component: 'AppHint', page: 'HintPage', path: '/components/hint', summary: '小号提示文本与提示块，支持语义色和图标。' },
         ],
@@ -83,6 +88,7 @@ export const componentGroups = [
         title: '加载',
         items: [
             { name: 'spinner', label: '加载指示', component: 'AppSpinner', page: 'SpinnerPage', path: '/components/spinner', summary: '行内加载指示，支持旋转圈与呼吸状态点。' },
+            { name: 'progress', label: '进度条', component: 'AppProgress', page: 'ProgressPage', path: '/components/progress', summary: '条形或环形进度，支持语义色与不确定进度。' },
             { name: 'skeleton', label: '骨架屏', component: 'AppSkeleton', page: 'SkeletonPage', path: '/components/skeleton', summary: '内容占位与渐进加载。' },
         ],
     },
@@ -90,6 +96,7 @@ export const componentGroups = [
 
 export const layoutPages = [
     { name: 'layout', label: '概览', en: 'Layout', component: '布局', page: 'LayoutPage', path: '/layout', summary: '导航、标题与页面过渡的组合方式。' },
+    { name: 'atoms', label: '布局原子', component: 'AppStack', page: 'LayoutAtomsPage', path: '/layout/atoms', summary: 'Stack、Grid 与 24 栅格基础布局。' },
     { name: 'route-bar', label: '路由进度条', component: 'AppRouteBar', page: 'RouteBarPage', path: '/layout/route-bar', summary: '固定在顶部的路由加载进度条。' },
     { name: 'shell', label: '壳层', component: 'AppShell', page: 'ShellPage', path: '/layout/shell', summary: '页面骨架、导航与页脚。' },
     { name: 'desk-shell', label: '桌面壳层', component: 'AppDeskShell', page: 'DeskShellPage', path: '/layout/desk-shell', summary: '桌面窗口壳层：顶部标题栏、左侧导航与独立滚动内容区。' },

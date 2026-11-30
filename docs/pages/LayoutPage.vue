@@ -1,5 +1,5 @@
 <template>
-    <DocPage category="布局" title="布局概览" description="布局负责页面骨架，与业务组件分开：AppShell、PageHeader、PageBar、AppRouteBar 与 PageTransition。">
+    <DocPage category="布局" title="布局概览" description="布局负责页面骨架与基础排列：AppShell、PageHeader、PageBar、AppRouteBar、PageTransition，以及 AppStack / AppGrid / AppRow / AppCol。">
         <div class="doc_entry_grid">
             <DocEntryCard v-for="item in entries" :key="item.name" :title="item.label"
                 :name="item.component" :summary="item.summary" :path="item.path" />

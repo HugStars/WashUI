@@ -1,6 +1,6 @@
 <template>
     <DocPage category="表单" name="AppRadio / AppRadioGroup" title="单选框"
-        description="单个 AppRadio 不生成外层分组容器，可直接放进任意布局；AppRadioGroup 负责标量 v-model、options 以及和复选框一致的排列、对齐与标签位置。">
+        description="单个 AppRadio 不生成外层分组容器，可直接放进任意布局；AppRadioGroup 负责标量 v-model、options 以及和复选框一致的排列、对齐与标签位置。普通单选尺寸由 size 控制（sm 20px / md 24px），checkSize 可单独覆盖。">
         <DemoBlock title="单个单选框" description="v-model 绑定布尔值；label-position 控制标签在单选框前还是后。">
             <div class="doc_radio_stack">
                 <AppRadio v-model="single" label="启用通知" />
@@ -68,11 +68,13 @@
             <p class="wa_hint doc_gap">当前：{{ panelValue }}</p>
         </DemoBlock>
 
-        <DemoBlock title="尺寸与禁用" description="size 会继承给分组内所有选项；支持单个选项禁用和整组禁用。">
+        <DemoBlock title="尺寸与禁用" description="size 同时控制普通单选框与 segmented 尺寸，checkSize 可单独覆盖普通单选尺寸；支持单个选项禁用和整组禁用。">
             <div class="doc_radio_stack">
-                <p class="wa_hint">18px</p>
+                <p class="wa_hint">size="sm" / size="md"</p>
+                <AppRadioGroup v-model="sizeSm" :options="compactOptions" size="sm" />
+                <AppRadioGroup v-model="sizeMd" :options="compactOptions" size="md" />
+                <p class="wa_hint">checkSize 18px / 24px</p>
                 <AppRadioGroup v-model="smallSize" :options="compactOptions" :check-size="18" />
-                <p class="wa_hint">24px</p>
                 <AppRadioGroup v-model="largeSize" :options="compactOptions" :check-size="24" />
                 <p class="wa_hint">禁用选项 / 整组禁用</p>
                 <AppRadioGroup v-model="partDisabled" :options="disabledOptions" />
@@ -147,6 +149,8 @@ const custom = ref('email')
 const panelValue = ref('pro')
 const smallSize = ref('month')
 const largeSize = ref('year')
+const sizeSm = ref('month')
+const sizeMd = ref('year')
 const partDisabled = ref('basic')
 const allDisabled = ref('month')
 const singleDisabled = ref(true)
@@ -170,8 +174,8 @@ const groupRows = [
     { name: 'shape', type: 'pill | rect', default: 'pill', desc: 'segmented 的外形：胶囊或小圆角矩形' },
     { name: 'labelPosition', type: 'before | after', default: 'after', desc: '每个标签在单选框前或后' },
     { name: 'align', type: 'left | right | between | space-between', default: 'left', desc: '纵向排列时整组靠左/靠右，或让标签与单选框两端对齐' },
-    { name: 'checkSize', type: 'number | string', default: '20', desc: '普通单选框尺寸，数字按 px 处理' },
-    { name: 'size', type: 'sm | md', default: 'sm', desc: 'segmented 外观尺寸' },
+    { name: 'checkSize', type: 'number | string', default: '跟随 size', desc: '普通单选框尺寸，数字按 px 处理；显式设置时优先于 size' },
+    { name: 'size', type: 'sm | md', default: 'sm', desc: '普通单选框 20 / 24px，segmented 外观尺寸' },
     { name: 'label', type: 'string', default: "''", desc: '组标签' },
     { name: 'hint', type: 'string', default: "''", desc: '提示文案' },
     { name: 'error', type: 'string', default: "''", desc: '错误文案；优先级高于 rule' },

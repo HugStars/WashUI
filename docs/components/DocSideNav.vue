@@ -1,6 +1,6 @@
 <template>
-    <AppNavMenu v-if="props.section" class="doc_side" :model-value="route.name" :groups="Groups"
-        :link-component="RouterLink" aria-label="文档导航" />
+    <AppNavMenu v-if="props.section" :key="route.meta.section" class="doc_side" :model-value="route.name"
+        :groups="Groups" :link-component="RouterLink" :auto-scroll="false" aria-label="文档导航" />
 </template>
 
 <script setup>
