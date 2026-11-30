@@ -58,12 +58,12 @@
     opacity: 1;
 }
 
-.wa_field_message_inner {
+.wa_field_message>* {
     min-height: 0;
     overflow: hidden;
 }
 
-.wa_field_message.show .wa_field_message_inner>* {
+.wa_field_message.show>* {
     animation: wa_field_message_in var(--wa_duration_base) var(--wa_ease_spring) both;
 }
 
@@ -84,7 +84,7 @@
         transition: none;
     }
 
-    .wa_field_message.show .wa_field_message_inner>* {
+    .wa_field_message.show>* {
         animation: none;
     }
 }

@@ -10,12 +10,24 @@ function LengthOf(value) {
     return String(value ?? '').length
 }
 
-function NormalizeRules(rule) {
+/**
+ * 把单条规则或规则数组统一成数组，过滤空项
+ * @param {object|object[]} rule 校验规则
+ * @returns {object[]} 规则数组
+ */
+export function normalizeRules(rule) {
     if (!rule) return []
     return (Array.isArray(rule) ? rule : [rule]).filter(Boolean)
 }
 
-function CheckRule(rule, value, numeric = false) {
+/**
+ * 执行单条同步规则
+ * @param {object} rule 校验规则
+ * @param {*} value 待校验值
+ * @param {boolean} numeric 是否按数字比较 min / max
+ * @returns {string} 错误文案，空字符串表示通过
+ */
+export function checkRule(rule, value, numeric = false) {
     if (rule.required && IsEmpty(value)) {
         return rule.message || '请填写此项'
     }
@@ -78,7 +90,7 @@ export function useValidation(props, getValue, options = {}) {
     const Touched = ref(false)
     const RuleError = ref('')
 
-    const Rules = computed(() => NormalizeRules(props.rule))
+    const Rules = computed(() => normalizeRules(props.rule))
     const DisplayError = computed(() => props.error || RuleError.value)
     const IsNumeric = () => props.type === 'number' || typeof getValue() === 'number'
 
@@ -92,7 +104,7 @@ export function useValidation(props, getValue, options = {}) {
         })
 
         for (const rule of rules) {
-            const message = CheckRule(rule, value, IsNumeric())
+            const message = checkRule(rule, value, IsNumeric())
             if (message) {
                 RuleError.value = message
                 return message

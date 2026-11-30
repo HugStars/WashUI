@@ -1,6 +1,6 @@
 <template>
-    <div class="wa_field">
-        <label v-if="label || $slots.label" class="wa_field_label" :for="SelectId">
+    <FieldRoot :bare="Bare">
+        <label v-if="!Bare && (label || $slots.label)" class="wa_field_label" :for="SelectId">
             <slot name="label">{{ label }}</slot>
         </label>
 
@@ -8,13 +8,13 @@
             :padding="PopoverPadding" :disabled="disabled" @update:open="OnOpenChange">
             <template #trigger="{ open, toggle, triggerProps }">
                 <button :id="SelectId" v-bind="{ ...$attrs, ...triggerProps }" type="button" class="wa_select_trigger"
-                    :class="{ on: DisplayError, off: disabled, wa_select_sm: size === 'sm', wa_frosted: frosted }"
-                    :disabled="disabled" :aria-invalid="DisplayError ? 'true' : undefined"
+                    :class="{ on: Invalid, off: disabled, wa_select_sm: size === 'sm', wa_frosted: frosted }"
+                    :disabled="disabled" :aria-invalid="Invalid ? 'true' : undefined"
                     :aria-describedby="DescribedBy" @keydown.down.prevent="toggle"
                     @keydown.up.prevent="toggle" @blur="HandleBlur">
                     <span class="wa_select_value"
                         :class="{ wa_select_placeholder: multiple ? !Values.length : !Selected }">{{ Shown }}</span>
-                    <AppIcon class="wa_select_arrow" name="chevron" :size="15" />
+                    <AppIcon class="wa_select_arrow" :name="open ? 'chevron-up' : 'chevron-down'" :size="15" />
                 </button>
             </template>
 
@@ -28,16 +28,20 @@
             </template>
         </AppPopover>
 
-        <p v-if="DisplayError" :id="`${SelectId}-error`" class="wa_field_error">{{ DisplayError }}</p>
-        <p v-else-if="hint" :id="`${SelectId}-hint`" class="wa_field_hint">{{ hint }}</p>
-    </div>
+        <template v-if="!Bare">
+            <p v-if="DisplayError" :id="`${SelectId}-error`" class="wa_field_error">{{ DisplayError }}</p>
+            <p v-else-if="hint" :id="`${SelectId}-hint`" class="wa_field_hint">{{ hint }}</p>
+        </template>
+    </FieldRoot>
 </template>
 
 <script setup>
 import { computed, ref, useId } from 'vue'
 import { useChoiceSummary } from '../composables/useChoiceSummary.js'
+import { useFieldShell } from '../composables/useFieldShell.js'
 import { useValidation } from '../composables/useValidation.js'
 import AppCheckPanel from './AppCheckPanel.vue'
+import FieldRoot from './field/FieldRoot.vue'
 import AppIcon from './AppIcon.vue'
 import AppPopover from './AppPopover.vue'
 import AppSelectPanel from './AppSelectPanel.vue'
@@ -121,6 +125,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'change'])
 
 const SelectId = useId()
+const FieldShell = useFieldShell()
+const Bare = computed(() => Boolean(FieldShell?.bare))
 const PopoverOpen = ref(false)
 const PopoverPadding = computed(() => props.size === 'sm' ? 6 : 8)
 const PanelSize = computed(() => props.size === 'sm' ? 18 : 20)
@@ -135,7 +141,13 @@ const Shown = computed(() => props.multiple
     ? Summary.value
     : Selected.value?.label || props.placeholder || '请选择')
 const ariaLabel = computed(() => props.label || props.placeholder || '选择')
-const DescribedBy = computed(() => (DisplayError.value ? `${SelectId}-error` : props.hint ? `${SelectId}-hint` : undefined))
+const DescribedBy = computed(() => {
+    if (Bare.value) return FieldShell?.errorId || FieldShell?.hintId || undefined
+    return DisplayError.value ? `${SelectId}-error` : props.hint ? `${SelectId}-hint` : undefined
+})
+const Invalid = computed(
+    () => Boolean(DisplayError.value || (Bare.value && FieldShell?.errorId))
+)
 
 function Choose(item, close) {
     if (item.disabled) return
@@ -191,8 +203,11 @@ function HandleBlur() {
     border-color: var(--wa_color_line_strong);
 }
 
+/* * 面板打开时与输入框 focus 保持同一视觉：文字色边框 + 3px 焦点环 */
 .wa_select_trigger[aria-expanded='true'] {
+    border-color: var(--wa_color_text);
     background: var(--wa_color_hover);
+    box-shadow: 0 0 0 3px var(--wa_color_focus_ring);
 }
 
 .wa_select_trigger:focus-visible {
@@ -205,7 +220,8 @@ function HandleBlur() {
     border-color: var(--wa_color_danger);
 }
 
-.wa_select_trigger.on:focus-visible {
+.wa_select_trigger.on:focus-visible,
+.wa_select_trigger.on[aria-expanded='true'] {
     box-shadow: 0 0 0 3px var(--wa_color_danger_soft);
 }
 
@@ -235,17 +251,10 @@ function HandleBlur() {
 .wa_select_arrow {
     flex: none;
     color: var(--wa_color_text_faint);
-    transform: rotate(90deg);
-    transition: transform var(--wa_duration_base) var(--wa_ease_spring);
-}
-
-.wa_select_trigger[aria-expanded='true'] .wa_select_arrow {
-    transform: rotate(-90deg);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .wa_select_trigger,
-    .wa_select_arrow {
+    .wa_select_trigger {
         transition: none;
     }
 }

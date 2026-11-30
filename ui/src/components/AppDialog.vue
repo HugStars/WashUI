@@ -45,65 +45,12 @@
 
 <script setup>
 import { computed, nextTick, onUnmounted, ref, useId, useSlots, watch } from 'vue'
+import { isTopModal, pushModal, removeModal } from '../core/modal_stack.js'
+import { lockPage, unlockPage } from '../composables/usePageLock.js'
 import AppIcon from './AppIcon.vue'
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
 const DRAG_CLOSE = 100
-const Stack = []
-
-let LockCount = 0
-let LockSnapshot = null
-
-function LockPage() {
-    if (typeof document === 'undefined') return
-    if (LockCount++ > 0) return
-
-    const root = document.documentElement
-    const body = document.body
-    const nodes = []
-
-    for (const el of body.children) {
-        if (el.classList.contains('wa_toast_box') || el.classList.contains('wa_dialog_mask')) continue
-        nodes.push({
-            el,
-            inert: el.hasAttribute('inert'),
-            ariaHidden: el.getAttribute('aria-hidden'),
-        })
-        el.setAttribute('inert', '')
-        el.setAttribute('aria-hidden', 'true')
-    }
-
-    LockSnapshot = {
-        overflow: root.style.overflow,
-        overscroll: root.style.overscrollBehavior,
-        bodyOverscroll: body.style.overscrollBehavior,
-        nodes,
-    }
-
-    root.style.overflow = 'hidden'
-    root.style.overscrollBehavior = 'none'
-    body.style.overscrollBehavior = 'none'
-}
-
-function UnlockPage() {
-    if (typeof document === 'undefined' || LockCount === 0) return
-    if (--LockCount > 0) return
-
-    const snapshot = LockSnapshot
-    LockSnapshot = null
-    if (!snapshot) return
-
-    const root = document.documentElement
-    root.style.overflow = snapshot.overflow
-    root.style.overscrollBehavior = snapshot.overscroll
-    document.body.style.overscrollBehavior = snapshot.bodyOverscroll
-
-    for (const item of snapshot.nodes) {
-        if (!item.inert) item.el.removeAttribute('inert')
-        if (item.ariaHidden === null) item.el.removeAttribute('aria-hidden')
-        else item.el.setAttribute('aria-hidden', item.ariaHidden)
-    }
-}
 
 const props = defineProps({
     open: Boolean,
@@ -230,7 +177,7 @@ function Focusables() {
 }
 
 function OnKeydown(e) {
-    if (Stack[Stack.length - 1] !== Uid) return
+    if (!isTopModal(Uid)) return
 
     if (e.key === 'Escape' && props.closeOnEsc) {
         e.preventDefault()
@@ -274,9 +221,9 @@ function Activate() {
     if (typeof document === 'undefined') return
 
     PrevActive = document.activeElement
-    if (!Stack.includes(Uid)) Stack.push(Uid)
+    pushModal(Uid)
     if (!Locked) {
-        LockPage()
+        lockPage()
         Locked = true
     }
 
@@ -295,12 +242,10 @@ function Deactivate() {
     if (typeof document === 'undefined') return
 
     document.removeEventListener('keydown', OnKeydown)
-
-    const index = Stack.indexOf(Uid)
-    if (index >= 0) Stack.splice(index, 1)
+    removeModal(Uid)
 
     if (Locked) {
-        UnlockPage()
+        unlockPage()
         Locked = false
     }
 
@@ -447,10 +392,9 @@ onUnmounted(() => {
 
     UnbindBodyTouch()
     document.removeEventListener('keydown', OnKeydown)
-    const index = Stack.indexOf(Uid)
-    if (index >= 0) Stack.splice(index, 1)
+    removeModal(Uid)
     if (Locked) {
-        UnlockPage()
+        unlockPage()
         Locked = false
     }
     RestoreFocus()

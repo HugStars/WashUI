@@ -1,37 +1,43 @@
 <template>
-    <div class="wa_field">
+    <div v-if="!Bare" class="wa_field">
         <label v-if="label || $slots.label" class="wa_field_label" :for="TextareaId">
             <slot name="label">{{ label }}</slot>
         </label>
 
-        <div class="wa_textarea" :class="[`wa_textarea_${size}`, {
-            on: DisplayError,
-            off: disabled || readonly,
-            wa_frosted: frosted,
-        }]">
-            <textarea :id="TextareaId" ref="TextareaEl" v-bind="$attrs" class="wa_textarea_control"
-                :value="modelValue ?? ''" :rows="rows" :cols="cols" :wrap="wrap" :maxlength="maxlength"
-                :style="{ resize }" :disabled="disabled" :readonly="readonly"
-                :aria-invalid="DisplayError ? 'true' : undefined" :aria-describedby="DescribedBy"
-                :aria-label="label ? undefined : ariaLabel" @input="HandleInput" @blur="HandleBlur"></textarea>
-        </div>
+        <TextareaControl :id="TextareaId" ref="ControlEl" v-bind="$attrs" :model-value="modelValue"
+            :rows="rows" :cols="cols" :wrap="wrap" :maxlength="maxlength" :resize="resize" :size="size"
+            :frosted="frosted" :clearable="clearable" :disabled="disabled" :readonly="readonly"
+            :invalid="Invalid" :described-by="DescribedBy" :aria-label="AriaLabel"
+            @input="HandleInput" @blur="HandleBlur" @clear="Clear" />
 
-        <div v-if="showCount || Message" class="wa_textarea_meta">
-            <div class="wa_field_message" :class="{ show: Message }">
-                <div class="wa_field_message_inner">
-                    <p v-if="MessageIsError" :id="`${TextareaId}-error`" class="wa_field_error">{{ MessageText }}</p>
-                    <p v-else :id="`${TextareaId}-hint`" class="wa_field_hint">{{ MessageText }}</p>
-                </div>
-            </div>
-            <span v-if="showCount" class="wa_textarea_count">{{ CountText }}</span>
+        <div v-if="showCount" class="wa_textarea_meta">
+            <FieldMessage :show="Message" :error="MessageIsError" :text="MessageText"
+                :error-id="`${TextareaId}-error`" :hint-id="`${TextareaId}-hint`" />
+            <span class="wa_textarea_count">{{ CountText }}</span>
         </div>
+        <FieldMessage v-else :show="Message" :error="MessageIsError" :text="MessageText"
+            :error-id="`${TextareaId}-error`" :hint-id="`${TextareaId}-hint`" />
     </div>
+
+    <template v-else>
+        <TextareaControl :id="TextareaId" ref="ControlEl" v-bind="$attrs" :model-value="modelValue"
+            :rows="rows" :cols="cols" :wrap="wrap" :maxlength="maxlength" :resize="resize" :size="size"
+            :frosted="frosted" :clearable="clearable" :disabled="disabled" :readonly="readonly"
+            :invalid="Invalid" :described-by="DescribedBy" :aria-label="AriaLabel"
+            @input="HandleInput" @blur="HandleBlur" @clear="Clear" />
+        <div v-if="showCount" class="wa_textarea_meta">
+            <span class="wa_textarea_count">{{ CountText }}</span>
+        </div>
+    </template>
 </template>
 
 <script setup>
 import { computed, ref, useId } from 'vue'
+import { useFieldShell } from '../composables/useFieldShell.js'
 import { useFieldMessage } from '../composables/useFieldMessage.js'
 import { useValidation } from '../composables/useValidation.js'
+import FieldMessage from './field/FieldMessage.vue'
+import TextareaControl from './field/TextareaControl.vue'
 
 defineOptions({ inheritAttrs: false })
 
@@ -82,6 +88,7 @@ const props = defineProps({
     },
     /** 在底部右侧显示字数统计 */
     showCount: Boolean,
+    clearable: Boolean,
     /**
      * @type {'md' | 'sm'}
      */
@@ -104,18 +111,29 @@ const props = defineProps({
     readonly: Boolean,
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change', 'clear'])
 
 const TextareaId = useId()
-const TextareaEl = ref(null)
+const ControlEl = ref(null)
+const FieldShell = useFieldShell()
+const Bare = computed(() => Boolean(FieldShell?.bare))
 const { DisplayError, OnBlur: ValidateBlur, OnInput: ValidateInput } = useValidation(
     props,
     () => props.modelValue,
     { defaultTrigger: 'blur' }
 )
-const DescribedBy = computed(() => (DisplayError.value
-    ? `${TextareaId}-error`
-    : props.hint ? `${TextareaId}-hint` : undefined))
+const DescribedBy = computed(() => {
+    if (Bare.value) return FieldShell?.errorId || FieldShell?.hintId || undefined
+    return DisplayError.value ? `${TextareaId}-error` : props.hint ? `${TextareaId}-hint` : undefined
+})
+const Invalid = computed(
+    () => Boolean(DisplayError.value || (Bare.value && FieldShell?.errorId))
+)
+const AriaLabel = computed(() => {
+    if (props.label) return undefined
+    if (Bare.value && FieldShell?.labeled) return undefined
+    return props.ariaLabel
+})
 const Length = computed(() => String(props.modelValue ?? '').length)
 const HasMaxlength = computed(
     () => props.maxlength !== undefined && props.maxlength !== null && props.maxlength !== ''
@@ -138,55 +156,16 @@ function HandleInput(event) {
 function HandleBlur() {
     ValidateBlur(props.modelValue)
 }
+
+function Clear() {
+    emit('update:modelValue', '')
+    emit('clear')
+    ValidateInput('')
+    ControlEl.value?.focus()
+}
 </script>
 
 <style>
-.wa_textarea {
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    min-width: 0;
-    padding: 8px var(--wa_space_3);
-    overflow: hidden;
-    border: 1px solid var(--wa_color_line);
-    border-radius: var(--wa_radius_control);
-    background: var(--wa_color_field);
-    transition:
-        border-color var(--wa_duration_fast) var(--wa_ease_out),
-        box-shadow var(--wa_duration_fast) var(--wa_ease_out),
-        background var(--wa_duration_fast) var(--wa_ease_out),
-        opacity var(--wa_duration_fast) var(--wa_ease_out);
-}
-
-.wa_textarea:hover {
-    border-color: var(--wa_color_line_strong);
-}
-
-.wa_textarea:focus-within {
-    border-color: var(--wa_color_text);
-    box-shadow: 0 0 0 3px var(--wa_color_focus_ring);
-}
-
-.wa_textarea.on {
-    border-color: var(--wa_color_danger);
-}
-
-.wa_textarea.on:focus-within {
-    box-shadow: 0 0 0 3px var(--wa_color_danger_soft);
-}
-
-.wa_textarea.off {
-    opacity: .55;
-}
-
-.wa_textarea_sm {
-    padding: 6px var(--wa_space_2);
-}
-
-.wa_textarea_md {
-    padding: 10px var(--wa_space_3);
-}
-
 .wa_textarea_meta {
     display: flex;
     align-items: baseline;
@@ -216,40 +195,4 @@ function HandleBlur() {
     white-space: nowrap;
 }
 
-.wa_textarea_control {
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    outline: 0;
-    color: inherit;
-    background: transparent;
-    box-shadow: none;
-    font: inherit;
-    font-size: 13px;
-    line-height: 1.6;
-}
-
-.wa_textarea_md .wa_textarea_control {
-    font-size: 14px;
-}
-
-.wa_textarea_control:hover,
-.wa_textarea_control:focus {
-    border: 0;
-    box-shadow: none;
-}
-
-.wa_textarea_control:disabled {
-    cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .wa_textarea {
-        transition: none;
-    }
-}
 </style>
