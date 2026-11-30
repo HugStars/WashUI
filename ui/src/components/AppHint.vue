@@ -3,9 +3,10 @@
         <span v-if="ResolvedIcon" class="wa_app_hint_icon" aria-hidden="true">
             <AppIcon :name="ResolvedIcon" :size="15" />
         </span>
-        <span class="wa_app_hint_text">
-            <slot>{{ text }}</slot>
+        <span v-if="$slots.default" class="wa_app_hint_text">
+            <slot />
         </span>
+        <template v-else>{{ text }}</template>
     </p>
 </template>
 

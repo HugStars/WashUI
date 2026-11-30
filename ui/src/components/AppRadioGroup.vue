@@ -93,13 +93,13 @@ const props = defineProps({
         type: String,
         default: 'left',
     },
-    /** 普通单选框尺寸，数字按 px 处理；segmented 使用下面的 size */
+    /** 普通单选框尺寸，数字按 px 处理；不传时跟随 size，segmented 使用下面的 size */
     checkSize: {
         type: [Number, String],
-        default: 20,
+        default: null,
     },
     /**
-     * segmented 外观尺寸
+     * 普通单选框与 segmented 外观尺寸
      * @type {'sm' | 'md'}
      */
     size: {
@@ -139,6 +139,9 @@ const { group, IsBetween } = createChoiceGroup(props, (event, value) => {
     emit(event, value)
     if (event === 'change') ValidateChange(value)
 }, false)
+// size 同时影响默认单选的勾选尺寸；显式 checkSize 优先
+const ResolvedCheckSize = computed(() => props.checkSize ?? (props.size === 'md' ? 24 : 20))
+group.checkSize = ResolvedCheckSize
 provideChoiceGroup(group)
 
 const GroupEl = ref(null)
@@ -152,8 +155,12 @@ const { Press: GliderPress, PressedKey, Start: OnPressStart } = usePressFeedback
 )
 const SegmentedSize = computed(() => props.size === 'md' ? 'md' : 'sm')
 const ActiveIndex = computed(() => {
-    const index = props.options.findIndex(item => item.value === props.modelValue)
-    return index >= 0 ? index : 0
+    const selected = props.options.findIndex(item => item.value === props.modelValue && !item.disabled)
+    if (selected >= 0) return selected
+
+    // 选中项被禁用时把 Tab stop 让给第一个可用项，避免整组无法键盘进入
+    const enabled = props.options.findIndex(item => !item.disabled)
+    return enabled >= 0 ? enabled : 0
 })
 const ReducedMotion = useReducedMotion()
 let ResizeObserverInstance = null

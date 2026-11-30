@@ -1,13 +1,16 @@
 <template>
-    <div ref="PanelEl" class="wa_choice_list" :role="multiple ? 'group' : 'radiogroup'" :aria-label="ariaLabel">
+    <div ref="PanelEl" class="wa_choice_list" :role="multiple ? 'group' : 'radiogroup'" :aria-label="ariaLabel"
+        @keydown="OnKeydown">
         <div v-for="group in groups" :key="group.label" class="wa_choice_list_group">
             <p v-if="group.label" class="wa_choice_list_label">{{ group.label }}</p>
             <component :is="ItemComponent" v-for="item in group.options" :key="item.value"
-                class="wa_choice_list_item" :value="item.value" :label="item.label" :disabled="item.disabled" />
+                class="wa_choice_list_item" :value="item.value" :label="item.label" :disabled="item.disabled"
+                :tabindex="multiple ? undefined : ItemTabindex(item)" />
         </div>
 
         <component :is="ItemComponent" v-for="item in options" :key="item.value" class="wa_choice_list_item"
-            :value="item.value" :label="item.label" :disabled="item.disabled" />
+            :value="item.value" :label="item.label" :disabled="item.disabled"
+            :tabindex="multiple ? undefined : ItemTabindex(item)" />
 
         <p v-if="!HasOptions" class="wa_choice_list_empty">{{ emptyText }}</p>
     </div>
@@ -69,6 +72,53 @@ const HasOptions = computed(
 
 const { group } = createChoiceGroup(props, emit, props.multiple)
 provideChoiceGroup(group)
+
+const AllItems = computed(() => [
+    ...props.groups.flatMap(item => item.options || []),
+    ...props.options,
+])
+
+const TabStopValue = computed(() => {
+    if (props.multiple) return undefined
+    const enabled = AllItems.value.filter(item => !item.disabled)
+    const selected = enabled.find(item => item.value === props.modelValue)
+    return (selected || enabled[0])?.value
+})
+
+function ItemTabindex(item) {
+    if (props.multiple || item.disabled) return undefined
+    return item.value === TabStopValue.value ? 0 : -1
+}
+
+// 单选组只保留一个 Tab stop，方向键在可见选项之间移动并选中
+function OnKeydown(event) {
+    if (props.multiple) return
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End']
+    if (!keys.includes(event.key)) return
+
+    const groupEl = PanelEl.value
+    if (!groupEl) return
+
+    const radios = [...groupEl.querySelectorAll('.wa_radio:not(:disabled)')]
+    if (!radios.length) return
+
+    event.preventDefault()
+
+    const current = radios.indexOf(document.activeElement)
+    let next = current < 0 ? 0 : current
+
+    if (event.key === 'Home') next = 0
+    else if (event.key === 'End') next = radios.length - 1
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        next = current <= 0 ? radios.length - 1 : current - 1
+    } else if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        next = (current + 1) % radios.length
+    }
+
+    const target = radios[next]
+    target.focus({ preventScroll: true })
+    target.click()
+}
 
 // 打开时把第一个已选项滚动到面板中间，长列表里不至于看不到当前选择
 function ScrollCheckedToCenter() {

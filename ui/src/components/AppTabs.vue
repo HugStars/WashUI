@@ -3,6 +3,7 @@
         `wa_tabs_${variant}`,
         {
             wa_tabs_md: size === 'md',
+            wa_tabs_rect: shape === 'rect',
             wa_tabs_transparent: transparent,
             wa_tabs_fill: ShouldFill,
             wa_tabs_pulling: ScrollDragging,
@@ -23,7 +24,7 @@
                 :aria-selected="item.value === modelValue" :aria-controls="HasPanel ? PanelId : undefined"
                 :tabindex="item.value === modelValue ? 0 : -1" :disabled="item.disabled" @click="Choose(item)">
                 <AppIcon v-if="item.icon" :name="item.icon" :size="IconSize" />
-                <span>{{ item.label }}</span>
+                {{ item.label }}
             </button>
 
             <!-- 与 AppShell 的更多菜单保持一致：固定 12px 间距，翻转时也不变 -->
@@ -36,7 +37,7 @@
                         :aria-selected="MoreActive" :aria-controls="HasPanel ? PanelId : undefined"
                         :tabindex="MoreActive ? 0 : -1">
                         <AppIcon name="more" :size="18" />
-                        <span>更多</span>
+                        更多
                     </button>
                 </template>
                 <template #default="{ close }">
@@ -100,6 +101,14 @@ const props = defineProps({
     size: {
         type: String,
         default: 'sm',
+    },
+    /**
+     * 选项与外框形状：pill 胶囊；rect 小圆角矩形
+     * @type {'pill' | 'rect'}
+     */
+    shape: {
+        type: String,
+        default: 'pill',
     },
     /** 标签项等宽铺满 */
     fill: Boolean,
@@ -621,11 +630,37 @@ watch(
 .wa_tabs {
     --wa_tabs_height: 34px;
     --wa_tabs_font: 13px;
+    --wa_tabs_radius: var(--wa_radius_pill);
+    --wa_tabs_pad: 8px;
+    --wa_tabs_gap: 8px;
+    --wa_tabs_tab_pad: 14px;
 
     position: relative;
     display: grid;
     gap: 12px;
     min-width: 0;
+}
+
+.wa_tabs_rect {
+    /* * 矩形模式改为紧凑尺寸：外框 3px / 项间 3px，选项高度与 chip sm 接近 */
+    --wa_tabs_radius: var(--wa_radius_sm);
+    --wa_tabs_height: 30px;
+    --wa_tabs_font: 12px;
+    --wa_tabs_pad: 3px;
+    --wa_tabs_gap: 3px;
+    --wa_tabs_tab_pad: 12px;
+}
+
+.wa_tabs_rect.wa_tabs_md {
+    --wa_tabs_height: 36px;
+    --wa_tabs_pad: 4px;
+    --wa_tabs_gap: 4px;
+    --wa_tabs_tab_pad: 16px;
+}
+
+.wa_tabs_rect.wa_tabs_md .wa_tabs_tab,
+.wa_tabs_rect.wa_tabs_group .wa_tabs_tab {
+    padding: 0 var(--wa_tabs_tab_pad);
 }
 
 .wa_tabs_md {
@@ -638,12 +673,12 @@ watch(
     display: flex;
     align-items: center;
     /* * 与 AppRadioGroup segmented 的 8px padding / 8px gap 保持一致 */
-    gap: 8px;
-    padding: 8px;
+    gap: var(--wa_tabs_gap);
+    padding: var(--wa_tabs_pad);
     overflow-x: auto;
     overflow-y: hidden;
     border: 1px solid var(--wa_color_border);
-    border-radius: var(--wa_radius_pill);
+    border-radius: var(--wa_tabs_radius);
     background: var(--wa_color_glass);
     background: var(--wa_glass_gradient);
     -webkit-backdrop-filter: var(--wa_frosted_filter);
@@ -701,7 +736,7 @@ watch(
     height: var(--wa_tabs_height);
     padding: 0 16px;
     border: 1px solid var(--wa_color_line);
-    border-radius: var(--wa_radius_pill);
+    border-radius: var(--wa_tabs_radius);
     color: var(--wa_color_text_muted);
     background: transparent;
     box-shadow: none;
@@ -735,7 +770,7 @@ watch(
     z-index: 0;
     width: 0;
     height: 0;
-    border-radius: var(--wa_radius_pill);
+    border-radius: var(--wa_tabs_radius);
     opacity: 0;
     pointer-events: none;
     translate: var(--wa_tabs_pull, 0px) 0;
@@ -778,9 +813,9 @@ watch(
     gap: 6px;
     flex: none;
     height: var(--wa_tabs_height);
-    padding: 0 14px;
+    padding: 0 var(--wa_tabs_tab_pad);
     border: 0;
-    border-radius: var(--wa_radius_pill);
+    border-radius: var(--wa_tabs_radius);
     color: var(--wa_color_text_subtle);
     background: transparent;
     font: inherit;

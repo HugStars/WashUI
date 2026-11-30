@@ -135,6 +135,7 @@ let Pressing = false
 let PressStartX = 0
 let DragStartValue = 0
 let PointerId = null
+let ActiveRect = null
 
 const HasLabel = computed(() => !props.hideLabel && Boolean(props.label || slots.label))
 const AccessibleLabel = computed(() => props.ariaLabel || props.label || '滑块')
@@ -293,7 +294,8 @@ function FocusThumb() {
 }
 
 function UpdateFromPointer(clientX, keepRange = false) {
-    const rect = TrackEl.value?.getBoundingClientRect()
+    // 拖动期间缓存轨道位置，避免每次 pointermove 都强制布局
+    const rect = ActiveRect || TrackEl.value?.getBoundingClientRect()
     if (!rect || rect.width <= 0) return
 
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width))
@@ -309,6 +311,7 @@ function OnPointerDown(event) {
     PressStartX = event.clientX
     DragStartValue = LocalValue.value
     PointerId = event.pointerId
+    ActiveRect = TrackEl.value?.getBoundingClientRect() || null
 
     ThumbEl.value?.focus({ preventScroll: true })
     try {
@@ -336,6 +339,7 @@ function OnPointerUp() {
 
     Pressing = false
     Dragging.value = false
+    ActiveRect = null
     if (PointerId !== null) {
         try {
             TrackEl.value?.releasePointerCapture?.(PointerId)

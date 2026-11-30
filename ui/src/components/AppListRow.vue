@@ -6,10 +6,12 @@
             wa_list_row_top: labelPosition === 'top',
             wa_list_row_responsive: labelPosition === 'responsive',
         }"
-        v-bind="LinkAttrs" :type="Tag === 'button' ? 'button' : undefined"
+        v-bind="LinkAttrs" :type="Tag === 'button' ? 'button' : undefined" :style="RowStyle"
         :disabled="Tag === 'button' ? disabled : undefined"
         :aria-current="selected ? 'true' : undefined" @click="OnClick">
-        <slot name="icon" />
+        <slot name="icon">
+            <AppIcon v-if="icon" :name="icon" :size="iconSize" class="wa_list_icon" />
+        </slot>
         <span v-if="label || $slots.label" class="wa_list_label">
             <slot name="label">{{ label }}</slot>
         </span>
@@ -17,18 +19,33 @@
             <slot>{{ value }}</slot>
         </span>
         <slot name="suffix" />
-        <AppIcon v-if="arrow" name="chevron" :size="16" class="wa_list_arrow" />
+        <span v-if="arrow || $slots.arrow" class="wa_list_arrow">
+            <slot name="arrow">
+                <AppIcon v-if="arrow" :name="arrowIcon" :size="16" />
+            </slot>
+        </span>
     </component>
 </template>
 
 <script setup>
 import { computed } from 'vue'
+import { useListContext } from '../composables/useListContext.js'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps({
     label: {
         type: String,
         default: '',
+    },
+    /** 内置图标名称；#icon 插槽优先 */
+    icon: {
+        type: String,
+        default: '',
+    },
+    /** 内置图标尺寸 */
+    iconSize: {
+        type: [Number, String],
+        default: 16,
     },
     value: {
         type: [String, Number],
@@ -43,8 +60,11 @@ const props = defineProps({
         type: String,
         default: 'left',
     },
-    /** 行本身可点击；有 href / to 时自动渲染为链接 */
-    clickable: Boolean,
+    /** 行本身可点击；默认继承 AppList.clickable，有 href / to 时自动渲染为链接 */
+    clickable: {
+        type: Boolean,
+        default: undefined,
+    },
     /** 普通链接地址 */
     href: {
         type: String,
@@ -64,19 +84,37 @@ const props = defineProps({
     external: Boolean,
     /** 右侧显示进入箭头 */
     arrow: Boolean,
+    /** 右侧箭头图标名，默认 chevron */
+    arrowIcon: {
+        type: String,
+        default: 'chevron',
+    },
+    /** 行内边距，数字按 px 处理；默认 10px 0 */
+    padding: {
+        type: [Number, String],
+        default: undefined,
+    },
     selected: Boolean,
     disabled: Boolean,
 })
 
 const emit = defineEmits(['click'])
 
+const ListContext = useListContext()
+const Clickable = computed(() => props.clickable ?? ListContext?.clickable ?? false)
+
 const Tag = computed(() => {
     if (props.to) return props.linkComponent || 'a'
     if (props.href) return props.linkComponent || 'a'
-    return props.clickable ? 'button' : 'div'
+    return Clickable.value ? 'button' : 'div'
 })
 
-const Interactive = computed(() => props.clickable || Boolean(props.href) || Boolean(props.to))
+const Interactive = computed(() => Clickable.value || Boolean(props.href) || Boolean(props.to))
+
+const RowStyle = computed(() => {
+    if (props.padding === undefined || props.padding === '') return undefined
+    return { padding: typeof props.padding === 'number' ? `${props.padding}px` : props.padding }
+})
 
 const LinkAttrs = computed(() => {
     if (props.to) {
@@ -116,7 +154,7 @@ function OnClick(event) {
     width: 100%;
     min-width: 0;
     min-height: 44px;
-    padding: 10px 14px;
+    padding: 10px 0;
     border: 0;
     border-radius: 0;
     color: var(--wa_color_text);
@@ -163,8 +201,16 @@ function OnClick(event) {
 }
 
 .wa_list_arrow {
+    display: inline-flex;
     flex: none;
+    align-items: center;
+    margin-left: auto;
     color: var(--wa_color_text_faint);
+}
+
+.wa_list_icon {
+    flex: none;
+    color: var(--wa_color_text_subtle);
 }
 
 /* * label 在上：整行改为纵向，value 靠左 */
@@ -191,7 +237,7 @@ function OnClick(event) {
 .wa_list_row_top .wa_list_arrow {
     position: absolute;
     top: 50%;
-    right: 14px;
+    right: 0;
     translate: 0 -50%;
 }
 
@@ -220,7 +266,7 @@ function OnClick(event) {
     .wa_list_row_responsive .wa_list_arrow {
         position: absolute;
         top: 50%;
-        right: 14px;
+        right: 0;
         translate: 0 -50%;
     }
 }

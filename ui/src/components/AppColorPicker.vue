@@ -17,7 +17,8 @@
                     <span class="wa_color_value" :class="{ wa_color_placeholder: !DisplayColor }">
                         {{ DisplayColor || placeholder }}
                     </span>
-                    <AppIcon name="chevron" :size="14" class="wa_color_arrow" aria-hidden="true" />
+                    <AppIcon :name="open ? 'chevron-down' : 'chevron'" :size="14" class="wa_color_arrow"
+                        aria-hidden="true" />
                 </button>
             </template>
 
@@ -48,17 +49,17 @@
 
                     <div v-else-if="Mode === 'rgb'" class="wa_color_inputs wa_color_inputs_three">
                         <label class="wa_color_field">
-                            <span>R</span>
+                            R
                             <input class="wa_color_input" type="number" min="0" max="255" :value="Rgb.r"
                                 @change="OnRgbChange">
                         </label>
                         <label class="wa_color_field">
-                            <span>G</span>
+                            G
                             <input class="wa_color_input" type="number" min="0" max="255" :value="Rgb.g"
                                 @change="OnRgbChange">
                         </label>
                         <label class="wa_color_field">
-                            <span>B</span>
+                            B
                             <input class="wa_color_input" type="number" min="0" max="255" :value="Rgb.b"
                                 @change="OnRgbChange">
                         </label>
@@ -66,17 +67,17 @@
 
                     <div v-else class="wa_color_inputs wa_color_inputs_three">
                         <label class="wa_color_field">
-                            <span>H</span>
+                            H
                             <input class="wa_color_input" type="number" min="0" max="360" :value="Hsl.h"
                                 @change="OnHslChange">
                         </label>
                         <label class="wa_color_field">
-                            <span>S</span>
+                            S
                             <input class="wa_color_input" type="number" min="0" max="100" :value="Hsl.s"
                                 @change="OnHslChange">
                         </label>
                         <label class="wa_color_field">
-                            <span>L</span>
+                            L
                             <input class="wa_color_input" type="number" min="0" max="100" :value="Hsl.l"
                                 @change="OnHslChange">
                         </label>
@@ -91,12 +92,8 @@
             </template>
         </AppPopover>
 
-        <div class="wa_field_message" :class="{ show: Message }">
-            <div class="wa_field_message_inner">
-                <p v-if="MessageIsError" :id="ErrorId" class="wa_field_error">{{ MessageText }}</p>
-                <p v-else :id="HintId" class="wa_field_hint">{{ MessageText }}</p>
-            </div>
-        </div>
+        <FieldMessage :show="Message" :error="MessageIsError" :text="MessageText" :error-id="ErrorId"
+            :hint-id="HintId" />
     </div>
 </template>
 
@@ -114,6 +111,7 @@ import {
     rgbToHsv,
 } from '../utils/color.js'
 import { clamp } from '../utils/format.js'
+import FieldMessage from './field/FieldMessage.vue'
 import AppIcon from './AppIcon.vue'
 import AppPopover from './AppPopover.vue'
 
@@ -189,6 +187,7 @@ const HasInteracted = ref(false)
 const AreaEl = ref(null)
 const Dragging = ref(false)
 let DragPointer = null
+let AreaRect = null
 
 const { DisplayError, OnChange: ValidateChange } = useValidation(
     props,
@@ -281,7 +280,8 @@ function UpdateArea(event) {
     const el = AreaEl.value
     if (!el) return
 
-    const rect = el.getBoundingClientRect()
+    // 拖动期间缓存色板位置，避免每帧 getBoundingClientRect 触发布局
+    const rect = AreaRect || el.getBoundingClientRect()
     const x = clamp((event.clientX - rect.left) / Math.max(1, rect.width), 0, 1)
     const y = clamp((event.clientY - rect.top) / Math.max(1, rect.height), 0, 1)
 
@@ -293,6 +293,7 @@ function StartDrag(event) {
     if (props.disabled || props.readonly) return
     Dragging.value = true
     DragPointer = event.pointerId
+    AreaRect = AreaEl.value?.getBoundingClientRect() || null
     event.currentTarget.setPointerCapture?.(event.pointerId)
     UpdateArea(event)
 }
@@ -305,6 +306,7 @@ function OnDrag(event) {
 function StopDrag() {
     Dragging.value = false
     DragPointer = null
+    AreaRect = null
 }
 
 function SetHue(event) {
@@ -421,11 +423,6 @@ function ChoosePreset(color) {
 .wa_color_arrow {
     flex: none;
     color: var(--wa_color_text_faint);
-    transition: transform var(--wa_duration_base) var(--wa_ease_spring);
-}
-
-.wa_color_trigger.open .wa_color_arrow {
-    transform: rotate(90deg);
 }
 
 .wa_color_panel {
@@ -573,8 +570,7 @@ function ChoosePreset(color) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .wa_color_trigger,
-    .wa_color_arrow {
+    .wa_color_trigger {
         transition: none;
     }
 }

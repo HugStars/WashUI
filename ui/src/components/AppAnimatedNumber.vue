@@ -1,5 +1,8 @@
 <template>
-    <component :is="tag" class="wa_number" :aria-live="live ? 'polite' : undefined">{{ display }}</component>
+    <component :is="tag" class="wa_number">
+        <span :aria-hidden="live ? 'true' : undefined">{{ display }}</span>
+        <span v-if="live" class="wa_visually_hidden" aria-live="polite" aria-atomic="true">{{ targetDisplay }}</span>
+    </component>
 </template>
 
 <script setup>
@@ -74,6 +77,8 @@ function Format(value) {
 }
 
 const display = computed(() => `${props.prefix}${Format(current.value)}${props.suffix}`)
+// 中间帧不进入 live region，只在目标值变化时播报最终文本
+const targetDisplay = computed(() => `${props.prefix}${Format(target.value)}${props.suffix}`)
 
 function EaseOutCubic(t) {
     return 1 - Math.pow(1 - t, 3)

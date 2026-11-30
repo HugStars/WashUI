@@ -173,8 +173,8 @@ function Select() {
 }
 
 .wa_radio_dot {
-    width: 52%;
-    height: 52%;
+    width: 56%;
+    height: 56%;
     border-radius: 50%;
     background: currentColor;
     opacity: 0;

@@ -64,6 +64,11 @@ const props = defineProps({
         type: [String, Number],
         default: '',
     },
+    /** 选中项变化或首次挂载时，是否自动把选中项滚动到可视区域中间 */
+    autoScroll: {
+        type: Boolean,
+        default: true,
+    },
     ariaLabel: {
         type: String,
         default: '导航菜单',
@@ -230,6 +235,8 @@ function ScheduleGlider() {
 // * 滚动容器通常在组件外部（例如文档侧栏 .doc_side），这里只找最近的可滚动祖先
 // ! 不要改成 scrollIntoView，否则可能把整个页面一起滚走
 function ScrollActiveIntoView() {
+    if (!props.autoScroll) return
+
     const el = ItemEls.get(ActiveKey.value)
     if (!el) return
 

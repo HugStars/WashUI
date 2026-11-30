@@ -1,11 +1,15 @@
 <template>
-    <div class="wa_list" :class="[`wa_list_${variant}`, { wa_list_divided: divided, wa_list_inset: inset }]">
+    <div class="wa_list" :class="[`wa_list_${variant}`, { wa_list_divided: divided, wa_list_inset: HasInset }]"
+        :style="ListStyle">
         <slot />
     </div>
 </template>
 
 <script setup>
-defineProps({
+import { computed, provide } from 'vue'
+import { LIST_CONTEXT } from '../composables/useListContext.js'
+
+const props = defineProps({
     /**
      * plain：普通列表；group：圆角卡片分组（首尾行随外框圆角裁切）
      * @type {'plain' | 'group'}
@@ -19,8 +23,31 @@ defineProps({
         type: Boolean,
         default: true,
     },
-    /** 分割线左右内缩，不贴到列表边缘 */
-    inset: Boolean,
+    /**
+     * 分割线左右内缩：true 使用 14px，数字按 px 处理，字符串可为任意 CSS 长度
+     * @type {boolean | number | string}
+     */
+    inset: {
+        type: [Boolean, Number, String],
+        default: false,
+    },
+    /** 所有未显式设置 clickable 的行默认可点击 */
+    clickable: Boolean,
+})
+
+const HasInset = computed(() => props.inset !== false && props.inset !== '')
+const ListStyle = computed(() => {
+    if (!HasInset.value) return undefined
+    const value = props.inset === true
+        ? '14px'
+        : typeof props.inset === 'number' ? `${props.inset}px` : props.inset
+    return { '--wa_list_inset': value }
+})
+
+provide(LIST_CONTEXT, {
+    get clickable() {
+        return props.clickable
+    },
 })
 </script>
 
@@ -59,8 +86,8 @@ defineProps({
     content: '';
     position: absolute;
     top: -1px;
-    right: 14px;
-    left: 14px;
+    right: var(--wa_list_inset, 14px);
+    left: var(--wa_list_inset, 14px);
     height: 1px;
     background: var(--wa_color_line);
 }

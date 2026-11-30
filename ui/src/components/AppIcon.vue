@@ -3,16 +3,13 @@ import { computed, defineComponent, h, nextTick, onBeforeUnmount, onMounted, ref
 import { svgToIcon } from 'morphicons/adapters'
 import { createMorph } from 'morphicons/dom'
 import { getIcon, getIconDefaults } from '../core/icons.js'
+import { toSize } from '../utils/format.js'
 import { sanitizeSvg } from '../utils/svg.js'
 
 const SPRING_PRESETS = {
     smooth: { stiffness: 170, damping: 26 },
     snappy: { stiffness: 420, damping: 30 },
     bouncy: { stiffness: 300, damping: 14 },
-}
-
-function toSize(value) {
-    return typeof value === 'number' ? `${value}px` : value
 }
 
 function toStrokeWidth(value) {

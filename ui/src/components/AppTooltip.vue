@@ -16,6 +16,7 @@
 
 <script setup>
 import { computed, nextTick, onUnmounted, ref, useId, useSlots, watch } from 'vue'
+import { toSize as ToSize } from '../utils/format.js'
 
 const props = defineProps({
     content: {
@@ -78,10 +79,6 @@ let ShowTimer = null
 let Listening = false
 let DescribedEl = null
 let PrevDescribed = null
-
-function ToSize(value) {
-    return typeof value === 'number' ? `${value}px` : value
-}
 
 function FocusableTrigger() {
     const el = TriggerEl.value

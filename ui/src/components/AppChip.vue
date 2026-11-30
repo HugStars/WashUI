@@ -1,6 +1,6 @@
 <template>
-    <button type="button" class="wa_chip" :aria-pressed="selected"
-        :class="{ on: selected, wa_frosted: frosted, wa_chip_sm: size === 'sm' }">
+    <button type="button" class="wa_chip" :aria-pressed="selected" :disabled="disabled"
+        :class="{ on: selected, off: disabled, wa_frosted: frosted, wa_chip_sm: size === 'sm' }">
         <slot>{{ text }}</slot>
     </button>
 </template>
@@ -14,6 +14,7 @@ defineProps({
     },
     /** 白色磨砂半透明表面，与 AppPopover 面板一致 */
     frosted: Boolean,
+    disabled: Boolean,
     /**
      * @type {'sm' | 'md'}
      */
@@ -49,15 +50,21 @@ defineProps({
 }
 
 @media (hover: hover) and (pointer: fine) {
-    .wa_chip:hover {
+    .wa_chip:hover:not(:disabled) {
         border-color: var(--wa_color_text_faint);
         color: var(--wa_color_text);
         transform: translateY(-1px);
     }
 }
 
-.wa_chip:active {
+.wa_chip:active:not(:disabled) {
     transform: translateY(0) scale(.94);
+}
+
+.wa_chip:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    transform: none;
 }
 
 .wa_chip.on,
@@ -69,7 +76,7 @@ defineProps({
     transform: none;
 }
 
-.wa_chip.on:active {
+.wa_chip.on:active:not(:disabled) {
     transform: scale(.94);
 }
 

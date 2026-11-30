@@ -4,6 +4,7 @@
 
 <script setup>
 import { computed } from 'vue'
+import { toSize } from '../utils/format.js'
 
 const props = defineProps({
     width: {
@@ -19,10 +20,6 @@ const props = defineProps({
         default: 'var(--wa_radius_sm)',
     },
 })
-
-function toSize(value) {
-    return typeof value === 'number' ? `${value}px` : value
-}
 
 const Style = computed(() => ({
     width: toSize(props.width),

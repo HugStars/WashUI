@@ -1,10 +1,9 @@
 <template>
     <span class="wa_tag" :class="Classes">
-        <span class="wa_tag_text">
-            <slot>
-                <span class="wa_tag_label">{{ text }}</span>
-            </slot>
+        <span v-if="$slots.default" class="wa_tag_text">
+            <slot />
         </span>
+        <span v-else class="wa_tag_label">{{ text }}</span>
     </span>
 </template>
 

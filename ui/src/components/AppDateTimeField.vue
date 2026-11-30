@@ -16,7 +16,8 @@
                     <span class="wa_datetime_value" :class="{ wa_datetime_placeholder: !DisplayValue }">
                         {{ DisplayValue || placeholder }}
                     </span>
-                    <AppIcon name="chevron" :size="14" class="wa_datetime_arrow" aria-hidden="true" />
+                    <AppIcon :name="open ? 'chevron-down' : 'chevron'" :size="14" class="wa_datetime_arrow"
+                        aria-hidden="true" />
                 </button>
             </template>
 
@@ -71,7 +72,7 @@
                             <button v-for="item in WeekOptions" :key="item.value" type="button" class="wa_dt_week"
                                 :class="{ on: item.selected, in_range: item.inRange }" :disabled="item.disabled"
                                 @click="ChooseWeek(item)">
-                                <span>{{ item.label }}</span>
+                                {{ item.label }}
                                 <small>{{ item.rangeLabel }}</small>
                             </button>
                         </div>
@@ -81,8 +82,9 @@
                         <div class="wa_dt_select" :class="{ open: OpenTimeSelect === 'hour' }">
                             <button type="button" class="wa_dt_select_trigger" aria-label="小时"
                                 @click.stop="ToggleTimeSelect('hour')">
-                                <span>{{ padZero(DraftHour) }}</span>
-                                <AppIcon name="chevron" :size="12" class="wa_dt_select_arrow" />
+                                {{ padZero(DraftHour) }}
+                                <AppIcon :name="OpenTimeSelect === 'hour' ? 'chevron-up' : 'chevron-down'" :size="12"
+                                    class="wa_dt_select_arrow" />
                             </button>
                             <Transition name="wa_dt_menu">
                                 <div v-if="OpenTimeSelect === 'hour'" ref="HourMenuEl" class="wa_dt_select_menu">
@@ -100,8 +102,9 @@
                         <div class="wa_dt_select" :class="{ open: OpenTimeSelect === 'minute' }">
                             <button type="button" class="wa_dt_select_trigger" aria-label="分钟"
                                 @click.stop="ToggleTimeSelect('minute')">
-                                <span>{{ padZero(DraftMinute) }}</span>
-                                <AppIcon name="chevron" :size="12" class="wa_dt_select_arrow" />
+                                {{ padZero(DraftMinute) }}
+                                <AppIcon :name="OpenTimeSelect === 'minute' ? 'chevron-up' : 'chevron-down'" :size="12"
+                                    class="wa_dt_select_arrow" />
                             </button>
                             <Transition name="wa_dt_menu">
                                 <div v-if="OpenTimeSelect === 'minute'" ref="MinuteMenuEl" class="wa_dt_select_menu">
@@ -132,12 +135,8 @@
             </template>
         </AppPopover>
 
-        <div class="wa_field_message" :class="{ show: Message }">
-            <div class="wa_field_message_inner">
-                <p v-if="MessageIsError" :id="ErrorId" class="wa_field_error">{{ MessageText }}</p>
-                <p v-else :id="HintId" class="wa_field_hint">{{ MessageText }}</p>
-            </div>
-        </div>
+        <FieldMessage :show="Message" :error="MessageIsError" :text="MessageText" :error-id="ErrorId"
+            :hint-id="HintId" />
     </div>
 </template>
 
@@ -148,6 +147,7 @@ import { useValidation } from '../composables/useValidation.js'
 import {
     formatDate,
     getISOWeekNumber,
+    getISOWeekYear,
     normalizeDateValue,
     padZero,
     parseDateValue,
@@ -157,6 +157,7 @@ import {
 } from '../utils/format.js'
 import AppButton from './AppButton.vue'
 import AppChip from './AppChip.vue'
+import FieldMessage from './field/FieldMessage.vue'
 import AppIcon from './AppIcon.vue'
 import AppPopover from './AppPopover.vue'
 
@@ -259,7 +260,8 @@ const HourMenuEl = ref(null)
 const MinuteMenuEl = ref(null)
 const RangeStart = ref('')
 const RangeEnd = ref('')
-const PanelWidth = computed(() => props.mode === 'time' ? 240 : 300)
+// 日期面板 262px：减去面板内边距、边框与 7 列间距后，日期格约 32px，与 sm 控件一致
+const PanelWidth = computed(() => props.mode === 'time' ? 240 : 262)
 const PickerMode = computed(() => props.mode === 'datetime' ? 'day' : props.picker)
 const ViewMonth = ref(startOfMonth(ParseDate(props.modelValue) || new Date()))
 const DraftDate = ref(ParseDate(props.modelValue) || new Date())
@@ -398,7 +400,7 @@ const WeekOptions = computed(() => {
         from.setDate(start.getDate() + index * 7)
         const to = new Date(from)
         to.setDate(from.getDate() + 6)
-        const value = `${from.getFullYear()}-W${padZero(getISOWeekNumber(from))}`
+        const value = `${getISOWeekYear(from)}-W${padZero(getISOWeekNumber(from))}`
         const fromKey = formatDate(from, 'YYYY-MM-DD')
         const toKey = formatDate(to, 'YYYY-MM-DD')
 
@@ -665,11 +667,6 @@ function ClosePanel() {
 .wa_datetime_arrow {
     flex: none;
     color: var(--wa_color_text_faint);
-    transition: transform var(--wa_duration_base) var(--wa_ease_spring);
-}
-
-.wa_datetime.open .wa_datetime_arrow {
-    transform: rotate(90deg);
 }
 
 .wa_dt_panel {
@@ -906,12 +903,6 @@ function ClosePanel() {
 .wa_dt_select_arrow {
     flex: none;
     color: var(--wa_color_text_faint);
-    transform: rotate(90deg);
-    transition: transform var(--wa_duration_fast) var(--wa_ease_out);
-}
-
-.wa_dt_select.open .wa_dt_select_arrow {
-    transform: rotate(-90deg);
 }
 
 .wa_dt_select_menu {
@@ -995,7 +986,6 @@ function ClosePanel() {
 
 @media (prefers-reduced-motion: reduce) {
     .wa_datetime,
-    .wa_datetime_arrow,
     .wa_dt_day,
     .wa_dt_menu-enter-active,
     .wa_dt_menu-leave-active {

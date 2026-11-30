@@ -92,6 +92,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useReducedMotion } from '../composables/useReducedMotion.js'
+import { toSize as ToSize } from '../utils/format.js'
 import TableBody from './table/TableBody.vue'
 import TableColgroup from './table/TableColgroup.vue'
 import TableHead from './table/TableHead.vue'
@@ -330,11 +331,6 @@ const PartiallySelected = computed(() => {
     const count = SelectableKeys.value.filter(key => SelectedSet.value.has(key)).length
     return count > 0 && count < SelectableKeys.value.length
 })
-
-function ToSize(value) {
-    if (value === null || value === undefined || value === '') return undefined
-    return typeof value === 'number' ? `${value}px` : value
-}
 
 function ToPx(value) {
     if (typeof value === 'number') return value
@@ -628,13 +624,19 @@ function OnBodyScroll() {
 }
 
 function OnResize() {
-    MeasureColumns()
-    UpdateScrollShadow()
-    SyncScrollbarWidth()
-    SyncHeadScroll()
+    if (ResizeFrame) return
+
+    ResizeFrame = requestAnimationFrame(() => {
+        ResizeFrame = 0
+        MeasureColumns()
+        UpdateScrollShadow()
+        SyncScrollbarWidth()
+        SyncHeadScroll()
+    })
 }
 
 let ResizeObserverInstance = null
+let ResizeFrame = 0
 let Unmounted = false
 
 onMounted(() => {
@@ -657,6 +659,7 @@ onBeforeUnmount(() => {
     ResizeObserverInstance = null
     cancelAnimationFrame(FlashFrame)
     cancelAnimationFrame(ScrollFrame)
+    cancelAnimationFrame(ResizeFrame)
     clearTimeout(FlashTimer)
 })
 
@@ -721,6 +724,7 @@ watch(ScrollEl, (el, old) => {
     position: relative;
     max-width: 100%;
     overflow: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--wa_color_scroll) transparent;
 }

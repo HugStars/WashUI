@@ -5,7 +5,7 @@
                 <AppButton ref="TriggerEl" v-bind="DialogTriggerProps" class="wa_check_menu_trigger" variant="line"
                     size="sm" :disabled="disabled">
                     <span class="wa_check_menu_text">{{ Summary }}</span>
-                    <AppIcon name="chevron" :size="14" class="wa_check_menu_arrow" :class="{ on: DialogOpen }" />
+                    <AppIcon :name="DialogOpen ? 'chevron-up' : 'chevron-down'" :size="14" class="wa_check_menu_arrow" />
                 </AppButton>
             </slot>
         </span>
@@ -27,7 +27,7 @@
                 <AppButton ref="TriggerEl" v-bind="triggerProps" class="wa_check_menu_trigger" variant="line"
                     size="sm" :disabled="disabled">
                     <span class="wa_check_menu_text">{{ Summary }}</span>
-                    <AppIcon name="chevron" :size="14" class="wa_check_menu_arrow" :class="{ on: open }" />
+                    <AppIcon :name="open ? 'chevron-up' : 'chevron-down'" :size="14" class="wa_check_menu_arrow" />
                 </AppButton>
             </slot>
         </template>
@@ -198,17 +198,5 @@ const DialogTriggerProps = computed(() => ({
 
 .wa_check_menu_arrow {
     flex: none;
-    transform: rotate(90deg);
-    transition: transform var(--wa_duration_base) var(--wa_ease_spring);
-}
-
-.wa_check_menu_arrow.on {
-    transform: rotate(-90deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .wa_check_menu_arrow {
-        transition: none;
-    }
 }
 </style>

@@ -51,6 +51,14 @@ const props = defineProps({
         default: 'ghost',
     },
     /**
+     * 外形
+     * @type {'square' | 'circle'}
+     */
+    shape: {
+        type: String,
+        default: 'square',
+    },
+    /**
      * @type {'button' | 'submit' | 'reset'}
      */
     type: {
@@ -75,6 +83,7 @@ const Classes = computed(() => {
     const list = []
     if (props.size !== 'sm') list.push(`wa_icon_btn_${props.size}`)
     if (props.variant !== 'ghost') list.push(`wa_icon_btn_${props.variant}`)
+    if (props.shape === 'circle') list.push('wa_icon_btn_circle')
     if (props.frosted) list.push('wa_frosted')
     if (props.active) list.push('wa_icon_btn_on')
     if (props.loading) list.push('wa_icon_btn_loading')
@@ -117,6 +126,10 @@ const Classes = computed(() => {
     --wa_icon_btn_size: var(--wa_size_icon_btn_lg);
 }
 
+.wa_icon_btn_circle {
+    border-radius: 50%;
+}
+
 .wa_icon_btn:hover:not(:disabled) {
     color: var(--wa_color_text);
     background: var(--wa_color_hover);
@@ -151,7 +164,9 @@ const Classes = computed(() => {
     background: var(--wa_color_highlight);
 }
 
-.wa_icon_btn_solid:hover:not(:disabled) {
+.wa_icon_btn_solid:hover:not(:disabled),
+.wa_icon_btn_solid:active:not(:disabled) {
+    color: var(--wa_color_on_highlight);
     background: var(--wa_color_primary_hover);
 }
 
@@ -200,6 +215,12 @@ const Classes = computed(() => {
 .wa_icon_btn.wa_frosted:hover:not(:disabled) {
     background: var(--wa_color_glass);
     background: linear-gradient(var(--wa_color_hover), var(--wa_color_hover)), var(--wa_color_glass);
+}
+
+/* * solid + frosted 保持实心悬停色，避免浅色玻璃底配浅色图标 */
+.wa_icon_btn_solid.wa_frosted:hover:not(:disabled) {
+    color: var(--wa_color_on_highlight);
+    background: var(--wa_color_primary_hover);
 }
 
 /* 磨砂和选中态叠加时保留玻璃底 */
