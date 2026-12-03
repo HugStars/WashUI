@@ -31,7 +31,7 @@
 
         <template #footer>
             <span class="wa_mono">wash-ui</span>
-            <a href="https://hugstars.top" target="_blank" rel="noopener noreferrer">✨ By Hugstars.</a>
+            <a href="https://hugstars.top" target="_blank" rel="noopener noreferrer">✨ By HugStars.</a>
         </template>
     </AppShell>
 </template>
