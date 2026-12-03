@@ -21,7 +21,7 @@
         "url": "git+https://github.com/HugStars/WashUI.git",
         "directory": "ui"
     },
-    "homepage": "https://github.com/HugStars/WashUI#readme",
+    "homepage": "https://ui.hugstars.top",
     "bugs": {
         "url": "https://github.com/HugStars/WashUI/issues"
     },
